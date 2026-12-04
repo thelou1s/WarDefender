@@ -690,9 +690,9 @@ window.WD_I18N = {
    "g": "card",
    "en": "WarDefender",
    "where": "标题卡主标题",
-   "max": 14,
+   "max": 22,
    "t": {
-    "zh-Hans": "WarDefender"
+    "zh-Hans": "守卫光之城"
    }
   },
   {
@@ -722,7 +722,7 @@ window.WD_I18N = {
    "where": "WebGL2 缺失",
    "max": 30,
    "t": {
-    "zh-Hans": "WarDefender 无法启动"
+    "zh-Hans": "守卫光之城 无法启动"
    }
   },
   {

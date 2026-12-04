@@ -1,5 +1,7 @@
 # WarDefender
 
+中文名：**守卫光之城**（`zh-Hans` 下的 `card.title`，即窗口标题、加载屏与标题卡上显示的名字；英文与日文仍用 `WarDefender`）。
+
 A self-playing 3D isometric tower defense in a single HTML file.
 
 A handful of firelit towers hold the great beacon of a ruined keep against endless columns of monsters, across five lands from a dark mountain pass to a snowfield, a bog, a lava scar and a desert at dusk. An AI commander plays from the moment the page loads, and you can take over at any time.
@@ -93,8 +95,8 @@ This joins `src/*.js` into `index.html` and inlines three.js from `vendor/`.
 
 ## Version
 
-`0.1.7`. **Every change bumps the patch by `+0.0.1`** (see `AGENTS.md`). It lives in one place,
-`src/00-util.js` (`const VERSION = '0.1.7'`); `tools/build.py`
+`0.1.8`. **Every change bumps the patch by `+0.0.1`** (see `AGENTS.md`). It lives in one place,
+`src/00-util.js` (`const VERSION = '0.1.8'`); `tools/build.py`
 stamps it into the loading screen (`V0.1.0` under the beacon line) and `window.__wd.VERSION`
 exposes it to the test harness. Nothing is printed in the HUD.
 

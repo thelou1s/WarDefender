@@ -80,12 +80,12 @@ K = [
     ("ui.tapSound", "ui", "Tap for sound", "声音未解锁（触屏）", 18, "点击开启声音"),
 
     # ---------------- Title card ----------------
-    ("card.title", "card", "WarDefender", "标题卡主标题", 14, "WarDefender"),
+    ("card.title", "card", "WarDefender", "标题卡主标题", 22, "守卫光之城"),
     ("card.flavor", "card", "{biome} · The commander plays until you take over.", "标题卡副标题（含地形名）", 60, "{biome} · 指挥官会接手，直到你亲自上阵"),
 
     # ---------------- Shell ----------------
     ("shell.loading", "shell", "Lighting the beacon", "加载文案", 24, "正在点亮灯塔"),
-    ("shell.error", "shell", "WarDefender could not start.", "WebGL2 缺失", 30, "WarDefender 无法启动"),
+    ("shell.error", "shell", "WarDefender could not start.", "WebGL2 缺失", 30, "守卫光之城 无法启动"),
     ("shell.errorHint", "shell", "It needs a browser with WebGL 2 turned on.", "WebGL2 缺失说明", 44, "需要开启 WebGL 2 的浏览器"),
     ("shell.errorWhy", "shell", "WebGL 2 is off in this browser right now.", "错误页·原因", 44, "这个浏览器现在用不了 WebGL 2"),
     ("shell.fix1", "shell", "Quit the browser completely (not just this tab) and open it again.", "错误页·修复 1", 64, "把浏览器完全退出（不只是关标签页），重新打开"),
