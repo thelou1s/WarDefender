@@ -446,3 +446,11 @@ textarea.editor:focus { border-color: #6d5424; box-shadow: 0 0 0 2px rgba(232,17
 ::-webkit-scrollbar-thumb:hover { background: #313749; }
 
 .head-btns { display: inline-flex; gap: 4px; }
+
+/* segmented switch inside the asset sheet (real, working options) */
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:#0a0d15}
+.seg-btn{appearance:none;border:0;background:transparent;color:#a9a294;font:500 11.5px/1 var(--ui,ui-monospace,Menlo,monospace);letter-spacing:.04em;padding:7px 14px;cursor:pointer;border-right:1px solid var(--line)}
+.seg-btn:last-child{border-right:0}
+.seg-btn:hover{color:var(--parch);background:#11151f}
+.seg-btn.on{background:var(--ember);color:#0b0d14;font-weight:600}
+.opts-sheet caption::after{content:" · 即时生效";color:#6f6858;letter-spacing:.02em}

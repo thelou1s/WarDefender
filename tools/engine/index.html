@@ -104,6 +104,30 @@
           <span class="badge-soon">下一阶段开放编辑</span>
           <p>程序化生成的地形、模型与材质配方（树、岩石、水、岩浆、旗帜、怪物模型部件的颜色与几何），以及 HUD 与位图字库。</p>
         </div>
+        <!-- 这一栏是能用的开关：改完点「应用到游戏」，或在「测试游戏」里立刻生效 -->
+        <div class="sheet opts-sheet">
+          <table>
+            <caption>可建造单元</caption>
+            <thead><tr><th style="width:32%">项目</th><th style="width:38%">显示方式</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr>
+                <td class="name">最内圈的圆圈</td>
+                <td>
+                  <div class="seg" id="padRingSeg">
+                    <button type="button" class="seg-btn" data-v="auto">默认</button>
+                    <button type="button" class="seg-btn" data-v="always">始终显示</button>
+                  </div>
+                </td>
+                <td class="dim" id="padRingNote"></td>
+              </tr>
+              <tr>
+                <td class="name">最外圈的圆</td>
+                <td class="dim">不随此开关变化</td>
+                <td class="dim">射程环 / 塔位范围，仍只在悬停或选中时出现</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
         <div id="assetsBody"></div>
       </div>
     </section>

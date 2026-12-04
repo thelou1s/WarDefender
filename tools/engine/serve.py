@@ -18,6 +18,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 ENGINE = os.path.join(ROOT, "tools", "engine")
 STRINGS = os.path.join(ROOT, "src", "03-strings.js")
+OPTS = os.path.join(ROOT, "src", "04-opts.js")
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -81,6 +82,23 @@ class Handler(SimpleHTTPRequestHandler):
             )
             with open(STRINGS, "w", encoding="utf-8") as f:
                 f.write(js)
+
+            # Options ride along: rewrite the defaults line in src/04-opts.js so a rebuilt
+            # index.html keeps the switch the way the engine page has it.
+            opts = bundle.get("opts")
+            opts_src = ""
+            if isinstance(opts, dict) and opts:
+                with open(OPTS, encoding="utf-8") as f:
+                    src = f.read()
+                line = ("const OPTS_DEFAULTS = "
+                        + json.dumps(opts, ensure_ascii=False, sort_keys=True, separators=(", ", ": "))
+                        + "; // @opts-defaults")
+                import re as _re
+                src2, n = _re.subn(r"const OPTS_DEFAULTS = .*?// @opts-defaults", line, src, count=1)
+                if n:
+                    with open(OPTS, "w", encoding="utf-8") as f:
+                        f.write(src2)
+                    opts_src = os.path.relpath(OPTS, ROOT)
             build = subprocess.run(
                 [sys.executable, os.path.join(ROOT, "tools", "build.py")],
                 cwd=ROOT, capture_output=True, text=True,
@@ -88,6 +106,7 @@ class Handler(SimpleHTTPRequestHandler):
             payload = {
                 "ok": True,
                 "wrote": os.path.relpath(STRINGS, ROOT),
+                "opts": opts_src,
                 "languages": langs,
                 "keys": keys,
                 "bytes": len(js),
@@ -127,6 +146,7 @@ def main():
     srv = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     print(f"WarDefender engine  →  http://127.0.0.1:{port}/")
     print(f"  edits write to   {os.path.relpath(STRINGS, ROOT)}  + rebuild index.html")
+    print(f"  options write to {os.path.relpath(OPTS, ROOT)}")
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

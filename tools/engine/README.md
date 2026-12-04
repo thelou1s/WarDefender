@@ -11,6 +11,13 @@ PORT=9000 python3 tools/engine/serve.py
 直接用 `file://` 打开 `tools/engine/index.html` 也能编辑，但没有本地服务时**不会写文件**
 （只能写 localStorage 并即时在游戏里看到）。
 
+## 资源页里那个开关
+
+「可建造单元 · 最内圈的圆圈」是第一个真能用的设置项：默认 / 始终显示。它存进 `S.opts`，
+随「应用到游戏」写进 `localStorage['wardefender.opts']`，并由 `serve.py` 把默认值烘进
+`src/04-opts.js`（`// @opts-defaults` 那一行），所以重新构建的 `index.html` 会保留你的选择。
+最外圈的射程环不受影响。
+
 ## 文件
 
 | 文件 | 作用 |

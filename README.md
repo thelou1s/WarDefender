@@ -151,6 +151,16 @@ python3 tools/engine/serve.py      # then open http://127.0.0.1:8787/
 See [tools/engine/README.md](tools/engine/README.md) for the data flow and the roadmap for
 the numbers, assets, audio and runtime tabs.
 
+## Options the engine page can flip
+
+`src/04-opts.js` is the tiny runtime switchboard; the engine page (`tools/engine`, 资源 tab)
+writes it and `tools/engine/serve.py` bakes the chosen defaults into the file, so a rebuilt
+`index.html` keeps them. Precedence: URL → `localStorage['wardefender.opts']` → `OPTS_DEFAULTS`.
+
+| option | values | effect |
+| --- | --- | --- |
+| `padRing` | `auto` (default) · `always` | the inner ring on a build spot: only on hover/selection, or always drawn on every free spot. The outer range ring is unaffected. |
+
 ## When the GPU takes the context away
 
 Browsers drop a WebGL context when the GPU process dies (out of memory, driver reset, tab
@@ -220,6 +230,7 @@ URL flags, for example `index.html#seed=4&fps=1`:
 | `noscale=1` | Turn off automatic resolution scaling |
 | `aa=0..1` | Override upscale smoothing (default follows the pixel ratio: 0 on a 1x screen, 1 on a 3x screen) |
 | `eco=1` | 省电/省显存模式：阴影贴图减半（moon 1024²、beacon 512²）、帧率封顶 60 |
+| `padring=always` | 每个空塔位常亮内圈（引擎「资源」页的开关，写进 localStorage 或源码默认值） |
 | `noaa=1` | Turn the upscale smoothing off entirely |
 | `noopt=1` | Refresh every shadow map every frame and blur every pixel, for comparing speed |
 | `lang=CODE` | Force a UI language (`en`, `zh-Hans`, `ja`, …) |

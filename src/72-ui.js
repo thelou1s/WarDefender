@@ -29,14 +29,33 @@ const UI = (() => {
   function text(str, x, y, col, o) { return PX.text(U.ctx, str, x, y, U.s, col || COLR.tx, o); }
   const tw = str => PX.measure(str) * U.s;
 
+  function mk(seg, col) {
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array((seg + 1) * 6), 3)); const idx = [];
+    for (let i = 0; i < seg; i++) { const a = i * 2; idx.push(a, a + 1, a + 3, a, a + 3, a + 2); } g.setIndex(idx);
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6, side: THREE.DoubleSide }));
+    m.frustumCulled = false; m.visible = false; m.renderOrder = 6; m.seg = seg; R.scene.add(m); return m;
+  }
+  // Inner ring on every free build spot (engine option: padRing = 'always'). One mesh per
+  // spot, refreshed only when the board or the occupancy changes; the outer range ring is
+  // untouched and still belongs to hover/selection.
+  function syncPadRings() {
+    if (!U.padRings) U.padRings = [];
+    const on = OPTS.padRing === 'always' && G.B && G.phase === 'play';
+    const free = on ? G.B.pads.filter(q => !q.tower) : [];
+    const pulse = .5 + .5 * Math.sin(G.t * 3);
+    for (let i = 0; i < free.length; i++) {
+      const q = free[i];
+      let e = U.padRings[i];
+      if (!e) { e = U.padRings[i] = { mesh: mk(40, new THREE.Color(2.2, 1.7, .9)), key: '' }; }
+      const key = q.x.toFixed(2) + ',' + q.z.toFixed(2);
+      if (e.key !== key) { setRing(e.mesh, q.x, q.z, 1.5, .1); e.key = key; }
+      e.mesh.visible = true;
+      e.mesh.material.opacity = .14 + .07 * pulse;
+    }
+    for (let i = free.length; i < U.padRings.length; i++) U.padRings[i].mesh.visible = false;
+  }
   function initUI() {
     const cv = document.getElementById('hud'); U.ctx = cv.getContext('2d'); U.ctx.imageSmoothingEnabled = false;
-    const mk = (seg, col) => {
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array((seg + 1) * 6), 3)); const idx = [];
-      for (let i = 0; i < seg; i++) { const a = i * 2; idx.push(a, a + 1, a + 3, a, a + 3, a + 2); } g.setIndex(idx);
-      const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6, side: THREE.DoubleSide }));
-      m.frustumCulled = false; m.visible = false; m.renderOrder = 6; m.seg = seg; R.scene.add(m); return m;
-    };
     U.rangeMesh = mk(96, new THREE.Color(1.5, 1.15, .6)); U.padMesh = mk(40, new THREE.Color(2.2, 1.7, .9));
     U.touch = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
     const D = () => R.dpr || 1, pos = e => [e.clientX * D(), e.clientY * D()];
@@ -221,6 +240,7 @@ const UI = (() => {
     if (U.goldShown > G.gold) U.goldShown = G.gold;
     if (!U.coins.length && U.goldShown < G.gold) U.goldShown = Math.min(G.gold, U.goldShown + Math.max(1, (G.gold - U.goldShown) * 6 * dt));
     const tgt = U.menu ? U.menu : (U.gp.active && U.gp.sel >= 0 && G.phase === 'play' ? { pad: G.B.pads[U.gp.sel], tower: G.B.pads[U.gp.sel].tower } : U.hover);
+    syncPadRings();
     if (tgt && G.B && G.phase === 'play') {
       const pad = tgt.pad, pulse = .5 + .5 * Math.sin(G.t * 5);
       setRing(U.padMesh, pad.x, pad.z, 1.5, .1); U.padMesh.material.opacity = .45 + .25 * pulse;

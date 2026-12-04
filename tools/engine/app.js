@@ -24,6 +24,7 @@
     removed: [],          // language ids hidden by the user
     savedAt: 0,
     synced: null,         // last exported bundle signature
+    opts: { padRing: 'auto' },  // game options the engine can flip (see src/04-opts.js)
   };
 
   const $ = (s, r) => (r || document).querySelector(s);
@@ -54,6 +55,7 @@
         S.removed = saved.removed || [];
         S.lang = saved.lang || TARGET;
         S.synced = saved.synced || null;
+        if (saved.opts && typeof saved.opts === 'object') Object.assign(S.opts, saved.opts);
         if (saved.groups) {
           const byId = Object.fromEntries(CAT.groups.map((g) => [g.id, g]));
           saved.groups.forEach((g) => { if (!byId[g.id]) S.doc.groups.push(g); });
@@ -91,7 +93,7 @@
     // keep edits of languages that are not currently active too
     localStorage.setItem(STORE, JSON.stringify({
       v: 1, lang: S.lang, edits: S.edits, added: S.added, removed: S.removed,
-      synced: S.synced, at: Date.now(),
+      synced: S.synced, opts: S.opts, at: Date.now(),
     }));
     S.savedAt = Date.now();
     markSaved();
@@ -181,7 +183,7 @@
     $$('.tab').forEach((s) => { s.hidden = s.dataset.tab !== id; });
     location.hash = id;
     if (id === 'numbers') renderNumbers();
-    if (id === 'assets') renderAssets();
+    if (id === 'assets') { renderAssets(); renderOpts(); }
     if (id === 'audio') renderAudio();
     if (id === 'runtime') renderRuntime();
   }
@@ -509,7 +511,7 @@
   /* ------------------------------------------------------------------ export */
   function bundle() {
     // Same shape the game runtime reads (src/05-i18n.js) and catalog.py emits.
-    const out = { version: 1, source: SOURCE, generated: new Date().toISOString(), languages: [], strings: {} };
+    const out = { version: 1, source: SOURCE, generated: new Date().toISOString(), languages: [], strings: {}, opts: Object.assign({}, S.opts) };
     langs().forEach((L) => {
       const map = {};
       S.doc.keys.forEach((k) => { const v = L.id === SOURCE ? k.en : (k.t[L.id] || ''); if (v) map[k.k] = v; });
@@ -565,6 +567,7 @@
     try {
       localStorage.setItem(GAME_BUNDLE, JSON.stringify(b));
       localStorage.setItem(GAME_LANG, S.lang);
+      localStorage.setItem('wardefender.opts', JSON.stringify(S.opts));
     } catch (e) {}
     S.synced = hash(JSON.stringify(b));
     persist();
@@ -580,6 +583,7 @@
     const json = JSON.stringify(b);
     localStorage.setItem('wardefender.i18n', json);
     localStorage.setItem('wardefender.lang', S.lang);
+    try { localStorage.setItem('wardefender.opts', JSON.stringify(S.opts)); } catch (e) {}
     S.synced = hash(json);
     persist();
 
@@ -675,6 +679,24 @@ open http://127.0.0.1:8787/            # 在这个页面里编辑</pre>
   };
 
   const monName = (id) => { const m = (DATA.monsters || {})[id]; const t = keyById('mon.' + id + '.name'); return (t && t.t[S.lang]) || (m && m.name) || id; };
+
+  const PAD_RING_NOTE = {
+    auto: '悬停 / 选中塔位时才出现（原版行为）',
+    always: '每个空塔位都常亮一圈，方便一眼看出能建哪儿',
+  };
+  function renderOpts() {
+    const seg = $('#padRingSeg');
+    if (!seg) return;
+    $$('.seg-btn', seg).forEach((b) => b.classList.toggle('on', b.dataset.v === S.opts.padRing));
+    const note = $('#padRingNote');
+    if (note) note.textContent = PAD_RING_NOTE[S.opts.padRing] || '';
+  }
+  function setOpt(k, v) {
+    if (S.opts[k] === v) return;
+    S.opts[k] = v;
+    persist(); renderOpts();
+    toast('已改为「' + (v === 'always' ? '始终显示' : '默认') + '」', 'ok', '点「应用到游戏」写进游戏，或「测试游戏」立刻看效果');
+  }
 
   function renderAssets() {
     const B = DATA.biomes || [];
@@ -851,7 +873,7 @@ open http://127.0.0.1:8787/            # 在这个页面里编辑</pre>
       <p style="color:var(--mute)">注意：这只影响本机，不改变已经写进 <code>src/03-strings.js</code> 的内容。</p>
     `, [
       { label: '取消', act: () => {} },
-      { label: '确认丢弃', kind: 'primary', act: () => { localStorage.removeItem(STORE); localStorage.removeItem(GAME_BUNDLE); localStorage.removeItem(GAME_LANG); location.reload(); } },
+      { label: '确认丢弃', kind: 'primary', act: () => { localStorage.removeItem(STORE); localStorage.removeItem(GAME_BUNDLE); localStorage.removeItem(GAME_LANG); localStorage.removeItem('wardefender.opts'); location.reload(); } },
     ]);
 
     document.addEventListener('keydown', (e) => {
@@ -872,6 +894,12 @@ open http://127.0.0.1:8787/            # 在这个页面里编辑</pre>
         rows[next].scrollIntoView({ block: 'nearest' });
       }
       if (e.key === 'Enter' && S.sel) { e.preventDefault(); focusRowEditor(S.sel); }
+    });
+
+    // option switch (assets tab)
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest && e.target.closest('#padRingSeg .seg-btn');
+      if (b) { setOpt('padRing', b.dataset.v); return; }
     });
 
     // row input: delegate
@@ -903,6 +931,7 @@ open http://127.0.0.1:8787/            # 在这个页面里编辑</pre>
   window.__eng = {
     S, diag, coverage, setValue, selectKey, bundle, applyToGame, exportModal,
     showTab: (id) => showTab(id), render: () => { renderTable(); renderInspector(); renderStats(); },
+    renderOpts: () => renderOpts(), setOpt: (k, v) => setOpt(k, v),
     get val() { return val; },
   };
 
