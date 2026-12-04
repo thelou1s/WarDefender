@@ -1371,7 +1371,7 @@ window.WD_DATA = {
   "volAmb": 0.9,
   "volSfx": 1
  },
- "version": "0.1.11",
+ "version": "0.1.12",
  "economy": {
   "startGold": 25,
   "startLives": 20,

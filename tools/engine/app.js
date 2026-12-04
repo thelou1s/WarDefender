@@ -555,9 +555,21 @@
 
   /* ------------------------------------------------------------------- apply */
   // Where the game lives: /game when served by serve.py, ../index.html on file://
+  // Params beat localStorage and the baked defaults, so this is the one path that always shows the
+  // sliders exactly as they are — even when the engine page and the game live on different origins.
   function gameURL(lang) {
-    const base = location.protocol === 'file:' ? '../../index.html' : '/game';
-    return base + '?lang=' + encodeURIComponent(lang || S.lang);
+    // relative on purpose: works on file://, on serve.py and on Pages (/WarDefender/tools/engine/)
+    const base = '../../index.html';
+    const q = ['lang=' + encodeURIComponent(lang || S.lang)];
+    const o = S.opts || {};
+    if (o.padRing) q.push('padring=' + encodeURIComponent(o.padRing));
+    if (o.follow) q.push('follow=' + encodeURIComponent(o.follow));
+    if (o.camFollow) q.push('camfollow=' + encodeURIComponent(o.camFollow));
+    if (o.zoom) q.push('zoom=' + encodeURIComponent(o.zoom));
+    for (const k of ['volMusic', 'volAmb', 'volSfx']) {
+      if (o[k] !== undefined) q.push(k.toLowerCase() + '=' + (+o[k]).toFixed(2).replace(/\.?0+$/, '') || '0');
+    }
+    return base + '?' + q.join('&');
   }
 
   function playGame() {
@@ -567,14 +579,14 @@
     try {
       localStorage.setItem(GAME_BUNDLE, JSON.stringify(b));
       localStorage.setItem(GAME_LANG, S.lang);
-      localStorage.setItem('wardefender.opts', JSON.stringify(S.opts));
+      localStorage.setItem('wardefender.opts', JSON.stringify(Object.assign({}, S.opts, { __v: DATA.version || '', __t: Date.now() })));
     } catch (e) {}
     S.synced = hash(JSON.stringify(b));
     persist();
     const url = gameURL(S.lang);
     const w = window.open(url, '_blank');
     if (w) { try { w.opener = null; } catch (e) {} }
-    toast('已在新的标签页打开游戏', 'ok', `${langMeta(S.lang).native} · 草稿已写入本机${location.protocol === 'file:' ? ' · file:// 下仅本机生效' : ''}`);
+    toast('已在新的标签页打开游戏', 'ok', `${langMeta(S.lang).native} · 音量/圆圈/镜头已写进链接，一定按当前设置开局`);
     if (!w) toast('新标签页被拦住了', 'bad', '允许弹窗，或手动打开 ' + url);
   }
 
@@ -705,6 +717,15 @@ open http://127.0.0.1:8787/            # 在这个页面里编辑</pre>
     ['volSfx', '音效', '打击、金币、钟声、界面点按；0 = 全静音。'],
   ];
   const pct = (v) => Math.round(Math.max(0, Math.min(1, +v || 0)) * 100);
+  function optStatusHTML() {
+    const file = location.protocol === 'file:';
+    const baked = DATA.optsDefaults || {};
+    const dirty = Object.keys(S.opts).some((k) => String(S.opts[k]) !== String(baked[k]));
+    const live = file
+      ? '<b class="warn">当前是 file:// —— 和游戏页不共享存储</b>，实时同步不生效，请点「应用到游戏」后刷新游戏页'
+      : '同一 origin 下打开着的游戏页会<b>立刻</b>跟随（音量/圆圈/镜头都不用刷新）';
+    return `<p class="opt-status">${live}　·　固化到源码默认值：<b class="${dirty ? 'warn' : 'ok'}">${dirty ? '有改动未应用' : '已与源码一致'}</b>　·　同步键 <code>wardefender.opts</code>（构建号 ${esc(DATA.version || '?')}）</p>`;
+  }
   function sliderHTML(key, label, note) {
     const v = pct(S.opts[key]);
     return `<tr>
@@ -749,6 +770,7 @@ open http://127.0.0.1:8787/            # 在这个页面里编辑</pre>
           <thead><tr><th style="width:26%">项目</th><th style="width:40%">音量</th><th>说明</th></tr></thead>
           <tbody>${VOL_ROWS.map(([k, label, note]) => sliderHTML(k, label, note)).join('')}</tbody>
         </table>
+        ${optStatusHTML()}
       </div>`;
     renderOptButtons();
   }
@@ -776,7 +798,7 @@ open http://127.0.0.1:8787/            # 在这个页面里编辑</pre>
   function pushOpts() {
     try {
       // __v lets the game drop a stored copy that predates the build it is running
-      localStorage.setItem('wardefender.opts', JSON.stringify(Object.assign({}, S.opts, { __v: DATA.version || '' })));
+      localStorage.setItem('wardefender.opts', JSON.stringify(Object.assign({}, S.opts, { __v: DATA.version || '', __t: Date.now() })));
       return true;
     } catch (e) { return false; }
   }
@@ -1047,7 +1069,8 @@ open http://127.0.0.1:8787/            # 在这个页面里编辑</pre>
   window.__eng = {
     S, diag, coverage, setValue, selectKey, bundle, applyToGame, exportModal,
     showTab: (id) => showTab(id), render: () => { renderTable(); renderInspector(); renderStats(); },
-    renderOpts: () => renderOpts(), setOpt: (k, v) => setOpt(k, v), zoomSteps: () => ZOOM_STEPS(),
+    renderOpts: () => renderOpts(), setOpt: (k, v) => setOpt(k, v), setVol: (k, v) => setVol(k, v), zoomSteps: () => ZOOM_STEPS(),
+    gameURL: (lang) => gameURL(lang), pushOpts: () => pushOpts(),
     get val() { return val; },
   };
 

@@ -23,8 +23,16 @@ PORT=9000 python3 tools/engine/serve.py
 | `camFollow` | 分段按钮 | `follow` / `fixed`（镜头本身是否漂移） |
 | `volMusic` / `volAmb` / `volSfx` | 滑动条 0–100 | 背景音乐 / 背景音效 / 音效；**0 = 该路关闭**（音乐连 `happy1.wav` 一起停） |
 
-滑动条是即时的：拖动会立刻写 `localStorage['wardefender.opts']`（带 `__v` 版本戳），同一 origin 下
-打开着的 `/game` 标签通过 `storage` 事件**实时**改变音量/圆圈/镜头；`应用` 才把数值固化进源码。
+滑动条是即时的，三条路都能生效：
+
+1. **实时**：拖动会立刻写 `localStorage['wardefender.opts']`（带 `__v` 构建号 + `__t` 时间戳），同一
+   origin 下打开着的游戏页通过 `storage` 事件改变音量/圆圈/镜头，不用刷新。
+2. **一定生效**：右上「▶ 测试游戏」打开的链接里带着全部当前设置
+   （`?lang=…&padring=…&follow=…&camfollow=…&zoom=…&volmusic=…&volamb=…&volsfx=…`），
+   参数优先级最高，跨 origin 也照做。
+3. **固化**：`应用` 把数值写进 `src/04-opts.js` 并重建 `index.html`。
+
+音量卡片底部那行会显示「当前 origin 是否能实时同步」和「是否有改动还没固化」。
 
 ## 资源页里那个开关
 
