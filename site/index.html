@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WarDefender · 守望灯塔的塔防</title>
+<meta name="description" content="WarDefender 是一座会自己打的 3D 等距塔防：指挥官先替你守住灯塔，你随时可以接手。单文件 HTML，开箱即玩，文案可本地化。">
+<meta property="og:title" content="WarDefender">
+<meta property="og:description" content="会自己打的 3D 等距塔防，单文件 HTML，开箱即玩。">
+<meta property="og:image" content="img/frost.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%23020308'/><path d='M8 2l1.6 4.2L14 7l-3.4 2.4L11.4 14 8 11.6 4.6 14l.8-4.6L2 7l4.4-.8z' fill='%23e8b04a'/></svg>">
+<style>
+  :root{
+    --ink:#020308; --ink2:#0a0d15; --panel:#0b0d14; --line:#21242f;
+    --ember:#e8b04a; --ember2:#f6d089; --parch:#efe4cd; --mute:#8b8f9c;
+    --char:#c0392b;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:
+      radial-gradient(1200px 620px at 78% -12%, rgba(232,176,74,.20), transparent 60%),
+      radial-gradient(900px 520px at 8% 8%, rgba(120,60,40,.22), transparent 62%),
+      var(--ink);
+    color:var(--parch);
+    font:400 16px/1.75 "PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--ember2);text-decoration:none}
+  a:hover{color:#fff}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+
+  /* ── top bar ───────────────────────────────────────────── */
+  header{
+    position:sticky;top:0;z-index:20;
+    backdrop-filter:blur(10px);
+    background:linear-gradient(180deg,rgba(2,3,8,.92),rgba(2,3,8,.62));
+    border-bottom:1px solid var(--line);
+  }
+  .bar{display:flex;align-items:center;gap:18px;height:60px}
+  .mark{
+    display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.22em;
+    font-size:13px;text-transform:uppercase;
+  }
+  .mark i{
+    width:12px;height:12px;background:var(--ember);display:inline-block;
+    box-shadow:0 0 16px rgba(232,176,74,.85);
+    transform:rotate(45deg);
+  }
+  nav{margin-left:auto;display:flex;gap:20px;font-size:13.5px;color:var(--mute)}
+  nav a{color:var(--mute)}
+  nav a:hover{color:var(--parch)}
+  @media (max-width:720px){ nav{display:none} }
+
+  /* ── hero ──────────────────────────────────────────────── */
+  .hero{padding:74px 0 26px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:44px;align-items:center}
+  @media (max-width:880px){ .hero{grid-template-columns:minmax(0,1fr);gap:28px;padding-top:44px} }
+  .kicker{font-size:12px;letter-spacing:.26em;text-transform:uppercase;color:var(--ember);margin:0 0 14px}
+  h1{
+    margin:0;font-size:clamp(38px,6.4vw,64px);line-height:1.02;letter-spacing:-.01em;
+    text-transform:uppercase;font-weight:800;
+    background:linear-gradient(180deg,#fff 12%,var(--parch) 46%,#b99a6b 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 24px 60px rgba(232,176,74,.18);
+  }
+  .lede{color:#cfc6b6;font-size:17px;max-width:33em;margin:16px 0 0}
+  .lede b{color:var(--parch);font-weight:600}
+  .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+  .btn{
+    display:inline-flex;align-items:center;gap:9px;
+    padding:12px 20px;border-radius:3px;border:1px solid var(--line);
+    background:var(--panel);color:var(--parch);font-size:14.5px;font-weight:600;
+    transition:.18s border-color,.18s background,.18s transform;
+  }
+  .btn:hover{transform:translateY(-1px);border-color:#3a3f4d;color:#fff}
+  .btn.primary{
+    background:linear-gradient(180deg,var(--ember2),var(--ember));
+    border-color:#c99433;color:#160f05;box-shadow:0 10px 30px -12px rgba(232,176,74,.75);
+  }
+  .btn.primary:hover{color:#000}
+  .meta{margin-top:18px;font-size:12.5px;color:var(--mute)}
+  .meta code{background:#0f121b;border:1px solid var(--line);border-radius:3px;padding:1px 6px;color:#c8bfae}
+
+  .shot{
+    min-width:0;position:relative;border:1px solid var(--line);border-radius:4px;overflow:hidden;
+    background:var(--ink2);box-shadow:0 40px 90px -40px #000, 0 0 0 1px rgba(232,176,74,.08) inset;
+  }
+  .shot img{display:block;width:100%;height:auto}
+  .shot::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(120% 80% at 50% 0%,transparent 55%,rgba(2,3,8,.55));
+  }
+  .shot figcaption{
+    position:absolute;left:0;right:0;bottom:0;padding:10px 12px;font-size:12px;color:#d8cfbe;
+    background:linear-gradient(180deg,transparent,rgba(2,3,8,.86));
+  }
+
+  /* ── sections ──────────────────────────────────────────── */
+  section{padding:56px 0}
+  h2{
+    margin:0 0 6px;font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--ember);
+  }
+  .sub{margin:0 0 26px;font-size:22px;font-weight:700;letter-spacing:.01em}
+
+  .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  @media (max-width:900px){ .grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  @media (max-width:600px){ .grid{grid-template-columns:minmax(0,1fr)} }
+  .card{
+    border:1px solid var(--line);background:linear-gradient(180deg,#0b0d14,#080a11);
+    padding:18px 18px 16px;border-radius:4px;
+  }
+  .card h3{margin:0 0 8px;font-size:15px;letter-spacing:.02em;display:flex;align-items:center;gap:8px}
+  .card h3 span{color:var(--ember);font-size:12px;letter-spacing:.18em}
+  .card p{margin:0;font-size:13.5px;color:#a9a294;line-height:1.72}
+
+  .gallery{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+  .gallery.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+  @media (max-width:820px){ .gallery.two{grid-template-columns:minmax(0,1fr)} }
+  .shot.crop img{aspect-ratio:16/10;object-fit:cover;object-position:50% 50%}
+  .shot.plain{overflow:visible;border:0;background:none;box-shadow:none}
+  .shot.plain img{border:1px solid var(--line);border-radius:4px}
+  .shot.plain figcaption{position:static;background:none;padding:10px 2px 0;color:#a9a294}
+
+  .steps{counter-reset:s;display:grid;gap:12px;margin:0;padding:0;list-style:none}
+  .steps li{
+    counter-increment:s;position:relative;padding:14px 16px 14px 52px;
+    border:1px solid var(--line);border-radius:4px;background:#090b12;font-size:14px;color:#b8b0a1
+  }
+  .steps li::before{
+    content:"0" counter(s);position:absolute;left:16px;top:12px;
+    color:var(--ember);font-weight:700;font-size:12px;letter-spacing:.14em
+  }
+  .steps code{background:#0f121b;border:1px solid var(--line);border-radius:3px;padding:1px 6px;color:#cbbfa6}
+
+  .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px}
+  @media (max-width:820px){ .split{grid-template-columns:minmax(0,1fr)} }
+
+  footer{
+    border-top:1px solid var(--line);margin-top:26px;padding:26px 0 40px;
+    color:var(--mute);font-size:12.5px;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center
+  }
+  footer .sep{color:#2a2e3a}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <div class="mark"><i></i>WarDefender</div>
+    <nav>
+      <a href="#play">开始游戏</a>
+      <a href="#features">特点</a>
+      <a href="#run">怎么跑</a>
+      <a href="#lang">多语言</a>
+      <a href="https://github.com/thelou1s/WarDefender">源码</a>
+    </nav>
+    <a class="btn primary" href="../" style="padding:8px 14px;font-size:13px">▶ 开始游戏</a>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero" id="play">
+    <div>
+      <p class="kicker">Tower defense · 3D isometric · single file</p>
+      <h1>War&shy;Defender</h1>
+      <p class="lede">
+        一座守望的灯塔，一条必守的关隘。<b>指挥官先替你布防开打</b>，
+        你随时可以接过指挥权，亲手补塔、升级、卖出、提前召唤下一波。
+        五种地形、六位首领、从手机竖屏到 4K 都是同一套画面。
+      </p>
+      <div class="cta">
+        <a class="btn primary" href="../">▶ 开始游戏</a>
+        <a class="btn" href="https://github.com/thelou1s/WarDefender">从 GitHub 查看源码 ↗</a>
+      </div>
+      <p class="meta">
+        想直接换语言？加参数 <code>?lang=zh-Hans</code> 或 <code>?lang=ja</code>；
+        文案编辑器在 <a href="../tools/engine/">引擎页</a>。
+      </p>
+    </div>
+    <figure class="shot" style="margin:0">
+      <img src="img/frost.jpg" alt="霜降之地实机画面：中文界面、波次牌与塔位" loading="eager">
+    </figure>
+  </div>
+
+  <section id="features" class="wrap">
+    <h2>What's in it</h2>
+    <p class="sub">一局十分钟，随时能放手</p>
+    <div class="grid">
+      <div class="card">
+        <h3><span>01</span>会自己打的塔防</h3>
+        <p>开局由 AI 指挥官接管：它读波次预算、挑塔位、按敌人类型配塔。你不操作也能一直看下去，想上手就点一下塔位接手。</p>
+      </div>
+      <div class="card">
+        <h3><span>02</span>四类塔 · 三段升级</h3>
+        <p>箭塔打地面、炮台溅射、风暴尖塔连锁跳电并减速、卫兵哨所出兵挡路。升级改变射程与伤害，卖出返还六成。</p>
+      </div>
+      <div class="card">
+        <h3><span>03</span>五片地形 · 六个首领</h3>
+        <p>灰烬关隘、霜降之地、泥沼、熔痕荒野、暮色台地轮转。每层的第五波是首领：巨人、食人魔、霜巨人、巢母、熔岩巨像、埋骨之王。</p>
+      </div>
+      <div class="card">
+        <h3><span>04</span>鼠标、键盘、触屏</h3>
+        <p>滚轮或拖拽移动视角，双指或双击缩放，<code>1-4</code> 选塔、<code>空格</code> 提前叫波、<code>Tab</code> 变速、<code>P</code> 暂停、<code>C</code> 交还 AI。</p>
+      </div>
+      <div class="card">
+        <h3><span>05</span>单文件，离线可玩</h3>
+        <p><code>index.html</code> 里装着全部代码、three.js、位图字库与合成音效。双击就能玩，不需要装任何东西，也不需要联网。</p>
+      </div>
+      <div class="card">
+        <h3><span>06</span>文案全部可本地化</h3>
+        <p>一百三十条界面对话收在一张表里，附带覆盖率、占位符校验与长度预算；改完一键写回并重建游戏。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2>Look</h2>
+    <p class="sub">同一套画面，五种天气</p>
+    <div class="gallery">
+      <figure class="shot plain" style="margin:0">
+        <img src="img/biomes.jpg" alt="霜降之地、泥沼、熔痕荒野、暮色台地四种地形" loading="lazy">
+        <figcaption>霜降之地 · 泥沼 · 熔痕荒野 · 暮色台地 —— 同一套几何，四种天气</figcaption>
+      </figure>
+    </div>
+    <div class="gallery two" style="margin-top:14px">
+      <figure class="shot crop" style="margin:0">
+        <img src="img/hud.jpg" alt="中文界面、建塔菜单与塔卡" loading="lazy">
+        <figcaption>中文界面：建塔菜单与塔位</figcaption>
+      </figure>
+      <figure class="shot crop" style="margin:0">
+        <img src="img/mobile.jpg" alt="手机竖屏界面" loading="lazy">
+        <figcaption>手机竖屏：同一局，手指点塔位接管</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="run" class="wrap">
+    <h2>Run it</h2>
+    <p class="sub">三种跑法，任选</p>
+    <ol class="steps">
+      <li>直接玩：<a href="../">本页的“开始游戏”</a>就是最新构建，手机浏览器也能开。</li>
+      <li>本地双击：克隆仓库后打开 <code>index.html</code> —— 所有资源都在文件里。</li>
+      <li>改代码：源码在 <code>src/</code>，改完跑 <code>python3 tools/build.py</code> 重新打包成 <code>index.html</code>。</li>
+    </ol>
+  </section>
+
+  <section id="lang" class="wrap">
+    <h2>Language</h2>
+    <p class="sub">界面文案是一张表，不是散在代码里</p>
+    <div class="split">
+      <div>
+        <p style="color:#b8b0a1;font-size:14px;margin:0 0 14px">
+          游戏运行时从 <code>src/03-strings.js</code> 读文案：先看 <code>?lang=</code>／<code>#lang=</code>，
+          再看 <code>localStorage</code>，最后退回浏览器语言；缺哪条就回退英文，不会出现空白或方块。
+        </p>
+        <p style="color:#b8b0a1;font-size:14px;margin:0">
+          自带英文、简体中文，日文留了示范缺口（覆盖率 15%）。加一门语言只要在
+          <a href="../tools/engine/">引擎页</a>新建一项、填表、导出即可。
+        </p>
+      </div>
+      <div class="card">
+        <h3><span>CLI</span>三条常用命令</h3>
+        <p style="line-height:2.1">
+          <code>python3 tools/engine/serve.py</code> —— 打开引擎页（含写回）<br>
+          <code>python3 tools/engine/gen.js</code> —— 重新抽取数值表<br>
+          <code>python3 tools/engine/catalog.py</code> —— 重新生成文案表
+        </p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <span>WarDefender · MIT</span><span class="sep">/</span>
+  <a href="https://github.com/thelou1s/WarDefender">GitHub</a><span class="sep">/</span>
+  <a href="../">游戏</a><span class="sep">/</span>
+  <a href="../tools/engine/">文案编辑器</a><span class="sep">/</span>
+  <a href="https://threejs.org">three.js r170</a>
+  <span style="margin-left:auto">渲染与音效全部程序化生成，无外部素材</span>
+</footer>
+</body>
+</html>

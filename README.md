@@ -109,6 +109,14 @@ This joins `src/*.js` into `index.html` and inlines three.js from `vendor/`.
 | `src/80-audio.js` | Synthesized sound |
 | `src/90-main.js` | Camera and main loop |
 | `tools/` | Build script and test tools |
+| `site/` | The project's landing page, served by GitHub Pages |
+
+## Where it runs
+
+The build is published by GitHub Pages: <https://theutopia.net/WarDefender/> plays the
+current `index.html`, and <https://theutopia.net/WarDefender/site/> is the project page.
+Both come from the same single-file build, so opening `index.html` from disk is the same
+game.
 
 ## Language
 
