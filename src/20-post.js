@@ -166,19 +166,27 @@ void main(){
     uLift: { value: new THREE.Vector3(0.010, 0.016, 0.030) }, uDither: { value: R.ditherOfs }, uRes: { value: new THREE.Vector2() },
   });
 
+  // Upscale of the low-res scene. Each output pixel takes the texel it lands on
+  // (crisp, keeps the pixel look) and blends towards a filtered sample only where
+  // the two disagree — i.e. on silhouettes. That turns the hard staircase of a
+  // 2.5x-3.5x nearest blow-up into a one-pixel ramp while flat interiors stay flat.
   M.up = fsMat(`
 precision highp float; varying vec2 vUv;
-uniform sampler2D tColor; uniform vec2 uTex; uniform vec2 uOut; uniform vec2 uSub; uniform float uGrain; uniform float uSeed;
+uniform sampler2D tColor; uniform vec2 uTex; uniform vec2 uOut; uniform vec2 uSub; uniform float uGrain; uniform float uSeed; uniform float uAA; uniform float uAALo; uniform float uAAHi; uniform float uAASmooth;
 ${GLSL_BAYER}
 void main(){
   vec2 texel = vUv * uTex + uSub, scale = max(uOut / uTex, vec2(1.0));
   vec2 tf = floor(texel), f = texel - tf, region = 0.5 - 0.5 / scale, cen = f - 0.5;
   vec2 off = (cen - clamp(cen, -region, region)) * scale + 0.5;
-  vec3 c = texture2D(tColor, (tf + off) / uTex).rgb;
+  vec3 crisp = texture2D(tColor, (tf + off) / uTex).rgb;
+  vec3 soft = texture2D(tColor, (tf + clamp(f, vec2(0.002), vec2(0.998))) / uTex).rgb;
+  float edge = max(max(abs(crisp.r - soft.r), abs(crisp.g - soft.g)), abs(crisp.b - soft.b));
+  float k = mix(smoothstep(uAALo, uAAHi, edge), 1.0, uAASmooth);
+  vec3 c = mix(crisp, soft, k * uAA);
   float g = hash12(gl_FragCoord.xy + uSeed) - 0.5;
   c += g * uGrain * (0.35 + 0.65 * (1.0 - dot(c, vec3(0.333))));
   gl_FragColor = vec4(c, 1.0);
-}`, { tColor: { value: null }, uTex: { value: new THREE.Vector2() }, uOut: { value: new THREE.Vector2() }, uSub: { value: R.sub }, uGrain: { value: 0.035 }, uSeed: { value: 0 } });
+}`, { tColor: { value: null }, uTex: { value: new THREE.Vector2() }, uOut: { value: new THREE.Vector2() }, uSub: { value: R.sub }, uGrain: { value: 0.035 }, uSeed: { value: 0 }, uAA: { value: HASH.noaa ? 0 : 1 }, uAALo: { value: 0.05 }, uAAHi: { value: 0.15 }, uAASmooth: { value: 0 } });
 }
 
 function resizeRenderer() {
@@ -207,6 +215,12 @@ function resizeRenderer() {
   R.rt.bA = mk(bw, bh, HF, LI, false); R.rt.bA2 = mk(bw, bh, HF, LI, false);
   R.rt.bB = mk(cw, ch, HF, LI, false); R.rt.bB2 = mk(cw, ch, HF, LI, false);
   R.rt.final = mk(iw, ih, THREE.UnsignedByteType, LI, false);
+  // High-DPI screens get a texel per ~1.2 CSS px, so a hard nearest blow-up reads as
+  // jagged rather than chunky; blend the upscale towards a filtered sample there.
+  if (R.mats.up) {
+    const k = HASH.aa === undefined ? clamp((dpr - 1) / 2, 0, 1) : clamp(+HASH.aa || 0, 0, 1);
+    R.mats.up.uniforms.uAASmooth.value = k;
+  }
   const hud = document.getElementById('hud'); hud.width = dw; hud.height = dh;
 }
 

@@ -177,6 +177,8 @@ URL flags, for example `index.html#seed=4&fps=1`:
 | `fps=1` | Show frame rate and draw calls |
 | `nodof=1` | Turn off the tilt-shift blur |
 | `noscale=1` | Turn off automatic resolution scaling |
+| `aa=0..1` | Override upscale smoothing (default follows the pixel ratio: 0 on a 1x screen, 1 on a 3x screen) |
+| `noaa=1` | Turn the upscale smoothing off entirely |
 | `noopt=1` | Refresh every shadow map every frame and blur every pixel, for comparing speed |
 | `lang=CODE` | Force a UI language (`en`, `zh-Hans`, `ja`, …) |
 | `manual=1` | Do not start the loop (used by `record.js`) |

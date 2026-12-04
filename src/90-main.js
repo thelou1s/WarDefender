@@ -138,16 +138,17 @@ function frame(now) {
     if (ms > 22.5) { _slow++; _fast = 0; } else { _slow = 0; _fast = ms < 18.6 ? _fast + 1 : 0; }
     _hold -= _acc;
     if (!HASH.noscale) {
-      if (_slow >= 3 && R.quality <= .55 && !R.lite) { R.lite = 1; _slow = 0; LT.moon.shadow.mapSize.set(1024, 1024); if (LT.moon.shadow.map) { LT.moon.shadow.map.dispose(); LT.moon.shadow.map = null; } }
-      if (_slow >= 2 && R.quality > .55) { R.quality = Math.max(.55, R.quality - .15); resizeRenderer(); _slow = 0; _hold = _back; _back = Math.min(480, _back * 2); }
-      else if (_fast >= 3 && R.quality < 1 && _hold <= 0) { R.quality = Math.min(1, R.quality + .15); resizeRenderer(); _fast = 0; }
+      if (_slow >= 3 && R.quality <= .725 && !R.lite) { R.lite = 1; _slow = 0; LT.moon.shadow.mapSize.set(1024, 1024); if (LT.moon.shadow.map) { LT.moon.shadow.map.dispose(); LT.moon.shadow.map = null; } }
+      if (_slow >= 2 && R.quality > .725) { R.quality = Math.max(.725, R.quality - .1); resizeRenderer(); _slow = 0; _hold = _back; _back = Math.min(180, _back * 2); }
+      else if (_fast >= 2 && R.quality < 1 && _hold <= 0) { R.quality = Math.min(1, R.quality + .1); resizeRenderer(); _fast = 0; }
     }
     _acc = 0; _frames = 0;
   }
 }
 
 function boot() {
-  if (window.matchMedia && matchMedia('(pointer: coarse)').matches && !HASH.noscale) R.quality = .85;
+  // Touch screens used to start at 0.85; the frame-time governor reacts within a
+  // second or two anyway, and starting sharp keeps phone silhouettes readable.
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) FX.shakeK = .25;
   initRenderer(); initMaterials(); resizeRenderer(); initLights(); initFX(); initWeather(); initKits(); UI.init();
   KIT.marker = new PartBatch(S => {
