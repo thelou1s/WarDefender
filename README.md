@@ -104,8 +104,8 @@ everything else still runs. On GitHub Pages the folder ships with the site.
 
 ## Version
 
-`0.1.9`. **Every change bumps the patch by `+0.0.1`** (see `AGENTS.md`). It lives in one place,
-`src/00-util.js` (`const VERSION = '0.1.9'`); `tools/build.py`
+`0.1.10`. **Every change bumps the patch by `+0.0.1`** (see `AGENTS.md`). It lives in one place,
+`src/00-util.js` (`const VERSION = '0.1.10'`); `tools/build.py`
 stamps it into the loading screen (`V0.1.0` under the beacon line) and `window.__wd.VERSION`
 exposes it to the test harness. Nothing is printed in the HUD.
 
@@ -171,6 +171,7 @@ writes it and `tools/engine/serve.py` bakes the chosen defaults into the file, s
 
 | option | values | effect |
 | --- | --- | --- |
+| `volmusic` / `volamb` / `volsfx` | 0 – 1 | bus levels: `volmusic` is the `media/happy1.wav` track (0.42 = the shipped level, 0 stops it), `volamb` the wind/fire/drone beds (0.9), `volsfx` the one-shots (1). Any of them at 0 is silence for that bus. The engine page (数值 → 音量) edits the same three numbers. |
 | `padRing` | `always` (default) · `auto` | the inner ring marks a spot as yours and clickable: with `always` every build spot keeps it — empty ones at r=1.5, occupied ones ringed at r=1.95 around the tower. The outer range ring is unaffected. |
 | `follow` | `hide` (default) · `show` | whether the **button** exists, nothing more. With `hide` the camera still comes back on `0` / `F` / a double-tap; `show` puts the button in the bar. |
 | `camFollow` | `fixed` (default) · `follow` | whether the **camera** drifts toward the fight. `fixed` pins it to the middle of the board — only your own pan/zoom moves it. |

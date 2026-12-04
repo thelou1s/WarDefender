@@ -1,5 +1,7 @@
 const AU = (function () {
-  const api = { ready: false, muted: false, unlock: unlock, setMuted: setMuted, setPaused: setPaused, play: play, setAmbience: setAmbience, update: update,
+  const api = {
+    // bus levels, for the test harness and the engine page — 0 means that bus is off
+    bus: () => ({ master: nMute ? +nMute.gain.value.toFixed(3) : null, sfx: nSfx ? +(nSfx.gain.value * (nMute ? nMute.gain.value : 1)).toFixed(3) : null, amb: nAmb ? +(nAmb.gain.value * (nMute ? nMute.gain.value : 1)).toFixed(3) : null, music: nMusic ? +(nMusic.gain.value * (nMute ? nMute.gain.value : 1)).toFixed(3) : null, vols: { music: +MVOL.toFixed(3), amb: +AVOL.toFixed(3), sfx: +SVOL.toFixed(3) } }), ready: false, muted: false, unlock: unlock, setMuted: setMuted, setPaused: setPaused, play: play, setAmbience: setAmbience, update: update,
     music: () => ({ on: bgm.on, missing: bgm.missing, blocked: bgm.blocked, paused: bgm.el ? bgm.el.paused : null, t: bgm.el ? +bgm.el.currentTime.toFixed(2) : 0, vol: bgm.el ? +bgm.el.volume.toFixed(3) : 0, rs: bgm.el ? bgm.el.readyState : null, ns: bgm.el ? bgm.el.networkState : null, dur: bgm.el ? +(bgm.el.duration || 0).toFixed(2) : 0, err: bgm.el && bgm.el.error ? bgm.el.error.code : 0, src: bgm.el ? bgm.el.currentSrc || bgm.el.src : '' }) };
 
   let ctx = null, sr = 44100;
@@ -18,6 +20,11 @@ const AU = (function () {
   // WebAudio graph on purpose: a media element still loads from file://, which the "double-click
   // index.html" path needs, while decodeAudioData/fetch is blocked there.
   const BGM_URL = 'media/happy1.wav', BGM_VOL = 0.42;
+  // volumes come from the engine page (src/04-opts.js); 0 means that bus is off
+  const MVOL = Math.max(0, Math.min(1, OPTS.volMusic === undefined ? BGM_VOL : +OPTS.volMusic));
+  const AVOL = Math.max(0, Math.min(1, OPTS.volAmb === undefined ? 1 : +OPTS.volAmb));
+  const SVOL = Math.max(0, Math.min(1, OPTS.volSfx === undefined ? 1 : +OPTS.volSfx));
+  const BED = BGM_VOL > 0 ? Math.min(1, MVOL / BGM_VOL) : 0; // 0.42 = the level the bed always had
   const bgm = { el: null, on: false, missing: false, blocked: false };
   let bedDuck = 1;
   function bgmMake() {
@@ -30,7 +37,7 @@ const AU = (function () {
     bgm.el = a; return a;
   }
   function bgmStart() {
-    if (api.muted) return;
+    if (api.muted || !(MVOL > 0)) return;
     const a = bgmMake(); if (!a || bgm.missing) return;
     bgm.on = true; bgm.blocked = false; a.muted = false;
     const pr = a.play();
@@ -39,7 +46,7 @@ const AU = (function () {
   function bgmStop() { bgm.on = false; if (bgm.el) { try { bgm.el.pause(); } catch (e) { } } }
   function bgmMix(dt) {
     const a = bgm.el; if (!a) return;
-    const want = bgm.on && !api.muted ? BGM_VOL : 0;
+    const want = bgm.on && !api.muted ? MVOL : 0;
     if (Math.abs(a.volume - want) > 0.004) a.volume = Math.max(0, Math.min(1, a.volume + (want - a.volume) * Math.min(1, dt * 2.2)));
   }
   const rnd = Math.random;
@@ -584,7 +591,7 @@ const AU = (function () {
     const sh = (dest, type, f, g, q) => { const b = flt(dest, type, f, q); b.gain.value = g; return b; };
     nMaster = gn(sh(sh(sh(flt(flt(lim, 'highpass', 32, 0.7), 'highpass', 32, 0.7), 'highshelf', 3000, 6), 'peaking', 1200, 3, 0.7), 'lowshelf', 180, -10), 0); nMaster.gain.setValueAtTime(0.0001, ctx.currentTime); nMaster.gain.linearRampToValueAtTime(0.5, ctx.currentTime + 0.6);
     nMute = gn(nMaster, api.muted ? 0 : 1);
-    nSfx = gn(nMute, 1); nAmb = gn(nMute, 0.9); nMusic = gn(nMute, 0.5);
+    nSfx = gn(nMute, SVOL); nAmb = gn(nMute, 0.9 * AVOL); nMusic = gn(nMute, 0.5 * BED);
     makeBuffers();
     const conv = ctx.createConvolver(); conv.buffer = makeImpulse();
     conv.connect(gn(nMute, 0.5));
@@ -620,7 +627,7 @@ const AU = (function () {
   function update(dt) {
     bgmMix(cl(+dt || 0.016, 0, 0.1));
     const duck = bgm.on && !bgm.missing && !api.muted ? 0 : 1;
-    if (duck !== bedDuck) { bedDuck = duck; if (ctx && nMusic) nMusic.gain.setTargetAtTime(0.5 * bedDuck, ctx.currentTime, 0.8); }
+    if (duck !== bedDuck) { bedDuck = duck; if (ctx && nMusic) nMusic.gain.setTargetAtTime(0.5 * BED * bedDuck, ctx.currentTime, 0.8); }
     if (!ctx) return;
     sync();
     if (!api.ready) return;
@@ -633,7 +640,7 @@ const AU = (function () {
       app.tension = cur.tension;
       bed.droneG.gain.setTargetAtTime(cur.tension * 0.1, now, 0.3);
       bed.droneLP.frequency.setTargetAtTime(280 + 220 * cur.tension, now, 0.3);
-      nMusic.gain.setTargetAtTime((0.5 + 0.15 * cur.tension) * bedDuck, now, 0.3);
+      nMusic.gain.setTargetAtTime((0.5 + 0.15 * cur.tension) * BED * bedDuck, now, 0.3);
     }
     bed.timer -= dt;
     if (bed.timer <= 0) {

@@ -10,7 +10,7 @@
 // view; 1 is the framing the camera has always used, so the middle step is the neutral one.
 const ZOOM_STEPS = [.7, .85, 1, 1.2, 1.45];
 
-const OPTS_DEFAULTS = { padRing: 'always', follow: 'hide', zoom: 1, camFollow: 'fixed' }; // @opts-defaults
+const OPTS_DEFAULTS = { padRing: 'always', follow: 'hide', zoom: 1, camFollow: 'fixed', volMusic: 0.42, volAmb: 0.9, volSfx: 1 }; // @opts-defaults
 
 const OPTS = (() => {
   const o = Object.assign({}, OPTS_DEFAULTS);
@@ -32,5 +32,17 @@ const OPTS = (() => {
   // snapped to the nearest step so the buttons never sit between stops.
   if (HASH.zoom !== undefined) o.zoom = +HASH.zoom || o.zoom;
   o.zoom = ZOOM_STEPS.reduce((b, v) => (Math.abs(v - o.zoom) < Math.abs(b - o.zoom) ? v : b), ZOOM_STEPS[0]);
+  // volumes: 0 turns that bus off entirely (music stops the track, the beds go silent).
+  //   volMusic — background track (media/happy1.wav) and the procedural bed behind it
+  //   volAmb   — ambience beds: wind, fire, drone
+  //   volSfx   — one-shot effects: hits, coins, bells, ui clicks
+  const vol = (v, dflt) => { const n = v === undefined ? dflt : +v; return isFinite(n) ? Math.max(0, Math.min(1, n)) : dflt; };
+  if (HASH.volmusic !== undefined || HASH.volamb !== undefined || HASH.volsfx !== undefined) {
+    o.volMusic = vol(HASH.volmusic, o.volMusic);
+    o.volAmb = vol(HASH.volamb, o.volAmb);
+    o.volSfx = vol(HASH.volsfx, o.volSfx);
+  } else {
+    o.volMusic = vol(o.volMusic, 0.42); o.volAmb = vol(o.volAmb, 0.9); o.volSfx = vol(o.volSfx, 1);
+  }
   return o;
 })();

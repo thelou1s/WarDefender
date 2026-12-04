@@ -11,6 +11,20 @@ PORT=9000 python3 tools/engine/serve.py
 直接用 `file://` 打开 `tools/engine/index.html` 也能编辑，但没有本地服务时**不会写文件**
 （只能写 localStorage 并即时在游戏里看到）。
 
+## 数值页的「界面与相机」和「音量」
+
+两处都写进 `src/04-opts.js` 的 `// @opts-defaults` 那一行，`应用` 之后重建 `index.html`：
+
+| 键 | 形态 | 取值 |
+| --- | --- | --- |
+| `padRing` | 分段按钮 | `auto` / `always` |
+| `follow` | 分段按钮 | `hide` / `show`（右下角「跟随战场」按钮） |
+| `zoom` | 分段按钮 | `ZOOM_STEPS` 里的档位，默认中间档 |
+| `camFollow` | 分段按钮 | `follow` / `fixed`（镜头本身是否漂移） |
+| `volMusic` / `volAmb` / `volSfx` | 滑动条 0–100 | 背景音乐 / 背景音效 / 音效；**0 = 该路关闭**（音乐连 `happy1.wav` 一起停） |
+
+滑动条是即时的：拖动只改 `S.opts` 并写 localStorage，`应用` 才落到源码。
+
 ## 资源页里那个开关
 
 「可建造单元 · 最内圈的圆圈」是第一个真能用的设置项：悬停才显示 / 始终显示（默认）。它存进 `S.opts`，

@@ -1366,7 +1366,10 @@ window.WD_DATA = {
   "padRing": "always",
   "follow": "hide",
   "zoom": 1,
-  "camFollow": "fixed"
+  "camFollow": "fixed",
+  "volMusic": 0.42,
+  "volAmb": 0.9,
+  "volSfx": 1
  },
  "economy": {
   "startGold": 25,

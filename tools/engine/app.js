@@ -699,6 +699,23 @@ open http://127.0.0.1:8787/            # 在这个页面里编辑</pre>
       return `<button type="button" class="seg-btn${String(v) === String(cur) ? ' on' : ''}" data-opt="${key}" data-v="${esc(String(v))}"${num ? ' data-num="1"' : ''}>${esc(label)}</button>`;
     }).join('');
   }
+  const VOL_ROWS = [
+    ['volMusic', '背景音乐', '循环播放 media/happy1.wav，以及它后面那层程序化和弦；0 = 不放。'],
+    ['volAmb', '背景音效', '环境铺底：风声、火声、低鸣；0 = 全静音。'],
+    ['volSfx', '音效', '打击、金币、钟声、界面点按；0 = 全静音。'],
+  ];
+  const pct = (v) => Math.round(Math.max(0, Math.min(1, +v || 0)) * 100);
+  function sliderHTML(key, label, note) {
+    const v = pct(S.opts[key]);
+    return `<tr>
+      <td class="name">${esc(label)}<br><span class="dim">${esc(key)}</span></td>
+      <td class="slider-cell">
+        <input type="range" class="slider" data-vol="${key}" min="0" max="100" step="1" value="${v}" aria-label="${esc(label)}">
+        <span class="slider-val${v === 0 ? ' off' : ''}" data-volval="${key}">${v === 0 ? '关闭' : v + '%'}</span>
+      </td>
+      <td class="dim">${esc(note)}</td>
+    </tr>`;
+  }
   function renderNumsOpts() {
     const host = $('#numsOpts'); if (!host) return;
     const steps = ZOOM_STEPS(), mid = steps[Math.min(steps.length - 1, Math.floor((steps.length - 1) / 2))];
@@ -725,7 +742,15 @@ open http://127.0.0.1:8787/            # 在这个页面里编辑</pre>
             </tr>
           </tbody>
         </table>
+      </div>
+      <div class="sheet opts-sheet">
+        <table>
+          <caption>音量</caption>
+          <thead><tr><th style="width:26%">项目</th><th style="width:40%">音量</th><th>说明</th></tr></thead>
+          <tbody>${VOL_ROWS.map(([k, label, note]) => sliderHTML(k, label, note)).join('')}</tbody>
+        </table>
       </div>`;
+    renderOptButtons();
   }
   function renderOptButtons() {
     $$('.seg-btn[data-opt]').forEach((b) => {
@@ -746,6 +771,14 @@ open http://127.0.0.1:8787/            # 在这个页面里编辑</pre>
     const note = $('#padRingNote');
     if (note) note.textContent = PAD_RING_NOTE[S.opts.padRing] || '';
   }
+  function setVol(k, v) {
+    const val = Math.max(0, Math.min(1, Math.round(+v) / 100));
+    S.opts[k] = val; persist();
+    const out = $('[data-volval="' + k + '"]'), p = pct(val);
+    if (out) { out.textContent = p === 0 ? '关闭' : p + '%'; out.classList.toggle('off', p === 0); }
+    document.querySelectorAll('[data-vol="' + k + '"]').forEach((el) => { if (+el.value !== p) el.value = p; });
+  }
+
   function setOpt(k, v) {
     const val = k === 'zoom' ? +v : v;
     if (S.opts[k] === val) return;
@@ -960,6 +993,19 @@ open http://127.0.0.1:8787/            # 在这个页面里编辑</pre>
     document.addEventListener('click', (e) => {
       const b = e.target.closest && e.target.closest('.seg-btn[data-opt]');
       if (b) { setOpt(b.dataset.opt, b.dataset.v); return; }
+    });
+
+    // volume sliders: live on drag, no re-render so the thumb keeps its grab
+    document.addEventListener('input', (e) => {
+      const r = e.target;
+      if (r && r.matches && r.matches('input[data-vol]')) setVol(r.dataset.vol, r.value);
+    });
+    document.addEventListener('change', (e) => {
+      const r = e.target;
+      if (r && r.matches && r.matches('input[data-vol]')) {
+        const p = pct(S.opts[r.dataset.vol]);
+        toast('「' + (VOL_ROWS.find((x) => x[0] === r.dataset.vol) || [0, r.dataset.vol])[1] + '」= ' + (p === 0 ? '关闭' : p + '%'), 'ok', '点「应用到游戏」写进游戏默认值');
+      }
     });
 
     // row input: delegate
