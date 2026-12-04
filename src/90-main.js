@@ -18,6 +18,7 @@ function applyCamera() {
   R.focusZ = CAM.dist;
   R.dofD = (BH - _ct.x) * _cd.x - _ct.y * _cd.y + (BH - _ct.z) * _cd.z;
 }
+const CAM_FIXED = OPTS.camFollow === 'fixed';
 function updateCamera(dt) {
   const B = G.B; let wx = 0, wz = 0, ws = 7, boss = false;
   if (G.phase === 'play' || G.phase === 'defeat') {
@@ -29,6 +30,7 @@ function updateCamera(dt) {
     for (const t of G.towers) if (t.recent > 5) { const w = Math.min(4, t.recent / 20); wx += t.x * w; wz += t.z * w; ws += w; }
   }
   let tx = wx / ws, tz = wz / ws; const l = Math.hypot(tx, tz), lim = lerp(10.5, 6.5, smooth(.62, 1.15, CAM.aspect)); if (l > lim) { tx *= lim / l; tz *= lim / l; }
+  if (CAM_FIXED) { tx = 0; tz = 0; }              // camera-follow option: hold the middle of the board
   const away = G.phase === 'clear' || G.phase === 'crumble' || G.phase === 'rise';
   if (away) { tx = 0; tz = 0; }
   CAM.fx = damp(CAM.fx, tx, .9, dt); CAM.fz = damp(CAM.fz, tz, .9, dt);

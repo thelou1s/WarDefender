@@ -681,13 +681,16 @@ open http://127.0.0.1:8787/            # 在这个页面里编辑</pre>
   const monName = (id) => { const m = (DATA.monsters || {})[id]; const t = keyById('mon.' + id + '.name'); return (t && t.t[S.lang]) || (m && m.name) || id; };
 
   const ZOOM_STEPS = () => (DATA.zoomSteps && DATA.zoomSteps.length ? DATA.zoomSteps : [1]);
-  const OPT_LABEL = { padRing: '圆圈', follow: '跟随战场按钮', zoom: '视野档位' };
+  const OPT_LABEL = { padRing: '圆圈', follow: '「跟随战场」按钮', zoom: '视野档位', camFollow: '镜头跟随' };
   const OPT_NOTE = {
-    hide: '不显示。拖走视角后仍可用 0 / F 键、双击或重新选中塔位回到跟随视角',
-    show: '只要视角被拖离战场，右下角就出现「跟随战场」按钮',
+    hide: '只管这个按钮：不显示。拖走视角后仍可用 0 / F 键、双击或重新选中塔位回到跟随视角',
+    show: '只管这个按钮：视角被拖离战场时，右下角出现「跟随战场」按钮',
+    follow: '镜头自动飘向打得最凶的地方（原版手感）。这是镜头会不会动，和上面的按钮无关',
+    fixed: '镜头钉在原地不动，只有你自己拖动 / 缩放它才动；适合长时间盯一个点位',
   };
   const OPT_LABELS = {
-    follow: { hide: '1 不显示（默认）', show: '2 显示跟随战场' },
+    follow: { hide: '1 不显示（默认）', show: '2 显示按钮' },
+    camFollow: { follow: '1 跟随战场（默认）', fixed: '2 固定不跟随' },
     padRing: { auto: '默认', always: '始终显示' },
   };
   function segHTML(key, vals, cur, num) {
@@ -706,7 +709,7 @@ open http://127.0.0.1:8787/            # 在这个页面里编辑</pre>
           <thead><tr><th style="width:26%">项目</th><th style="width:40%">选值</th><th>说明</th></tr></thead>
           <tbody>
             <tr>
-              <td class="name">跟随战场<br><span class="dim">a</span></td>
+              <td class="name">「跟随战场」按钮<br><span class="dim">a</span></td>
               <td><div class="seg" id="followSeg">${segHTML('follow', ['hide', 'show'], S.opts.follow)}</div></td>
               <td class="dim">${esc(OPT_NOTE[S.opts.follow] || '')}</td>
             </tr>
@@ -714,6 +717,11 @@ open http://127.0.0.1:8787/            # 在这个页面里编辑</pre>
               <td class="name">视野放大缩小<br><span class="dim">b</span></td>
               <td><div class="seg" id="zoomSeg">${segHTML('zoom', steps, S.opts.zoom, true)}</div></td>
               <td class="dim">允许的 ${steps.length} 个档位，越大越近；<b>${mid}</b> 是中间档（默认）。+ / − 键、滚轮与底栏按钮都按档位跳。</td>
+            </tr>
+            <tr>
+              <td class="name">镜头跟随<br><span class="dim">c</span></td>
+              <td><div class="seg" id="camFollowSeg">${segHTML('camFollow', ['follow', 'fixed'], S.opts.camFollow)}</div></td>
+              <td class="dim">${esc(OPT_NOTE[S.opts.camFollow] || '')}</td>
             </tr>
           </tbody>
         </table>
@@ -743,7 +751,7 @@ open http://127.0.0.1:8787/            # 在这个页面里编辑</pre>
     if (S.opts[k] === val) return;
     S.opts[k] = val;
     persist(); renderOpts();
-    toast('已把「' + (OPT_LABEL[k] || k) + '」改为「' + (k === 'padRing' ? (val === 'always' ? '始终显示' : '默认') : k === 'follow' ? (val === 'show' ? '显示' : '不显示') : val) + '」', 'ok', '点「应用到游戏」写进游戏，或「测试游戏」立刻看效果');
+    toast('已把「' + (OPT_LABEL[k] || k) + '」改为「' + (k === 'padRing' ? (val === 'always' ? '始终显示' : '默认') : k === 'follow' ? (val === 'show' ? '显示' : '不显示') : k === 'camFollow' ? (val === 'fixed' ? '固定不跟随' : '跟随战场') : val) + '」', 'ok', '点「应用到游戏」写进游戏，或「测试游戏」立刻看效果');
   }
 
   function renderAssets() {

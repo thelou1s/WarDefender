@@ -1365,7 +1365,8 @@ window.WD_DATA = {
  "optsDefaults": {
   "padRing": "auto",
   "follow": "hide",
-  "zoom": 1
+  "zoom": 1,
+  "camFollow": "follow"
  },
  "economy": {
   "startGold": 25,
