@@ -4717,9 +4717,14 @@ const UI = (() => {
     if (!U.padRings) U.padRings = [];
     const on = OPTS.padRing === 'always' && G.B && G.phase === 'play';
     const spots = on ? G.B.pads : [];
+    // the focused spot draws its own brighter ring below; skip it here so the two never stack
+    const focus = on && U.menu ? U.menu.pad
+      : on && U.gp.active && U.gp.sel >= 0 && G.B ? G.B.pads[U.gp.sel]
+      : on && U.hover ? U.hover.pad : null;
     const pulse = .5 + .5 * Math.sin(G.t * 3);
     for (let i = 0; i < spots.length; i++) {
       const q = spots[i], r = q.tower ? PAD_RING_BUILT : PAD_RING_FREE;
+      if (q === focus) { if (U.padRings[i]) U.padRings[i].mesh.visible = false; continue; }
       let e = U.padRings[i];
       if (!e) { e = U.padRings[i] = { mesh: mk(40, new THREE.Color(2.2, 1.7, .9)), key: '' }; }
       const key = q.x.toFixed(2) + ',' + q.z.toFixed(2) + ',' + r;
@@ -4918,7 +4923,9 @@ const UI = (() => {
     syncPadRings();
     if (tgt && G.B && G.phase === 'play') {
       const pad = tgt.pad, pulse = .5 + .5 * Math.sin(G.t * 5);
-      setRing(U.padMesh, pad.x, pad.z, 1.5, .1); U.padMesh.material.opacity = .45 + .25 * pulse;
+      // same radius as the resting ring, so a tower shows exactly two circles: range + this one
+      setRing(U.padMesh, pad.x, pad.z, tgt.tower ? PAD_RING_BUILT : PAD_RING_FREE, .1);
+      U.padMesh.material.opacity = .45 + .25 * pulse;
       let range = 0; if (tgt.tower) range = tgt.tower.range; else { const kind = (U.menu && (U.menu.sel || (U.hotBtn && U.hotBtn.kind))) || U.armed || (U.menu && U.btns[U.menu.focus] && U.gp.active && U.btns[U.menu.focus].kind) || 'archer'; range = TOWER[kind].range[0]; }
       setRing(U.rangeMesh, pad.x, pad.z, range, .07); U.rangeMesh.material.opacity = .34;
     } else { U.padMesh.visible = false; U.rangeMesh.visible = false; }
