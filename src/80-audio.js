@@ -1,7 +1,7 @@
 const AU = (function () {
   const api = {
     // bus levels, for the test harness and the engine page — 0 means that bus is off
-    bus: () => ({ master: nMute ? +nMute.gain.value.toFixed(3) : null, sfx: nSfx ? +(nSfx.gain.value * (nMute ? nMute.gain.value : 1)).toFixed(3) : null, amb: nAmb ? +(nAmb.gain.value * (nMute ? nMute.gain.value : 1)).toFixed(3) : null, music: nMusic ? +(nMusic.gain.value * (nMute ? nMute.gain.value : 1)).toFixed(3) : null, vols: { music: +MVOL.toFixed(3), amb: +AVOL.toFixed(3), sfx: +SVOL.toFixed(3) } }), ready: false, muted: false, unlock: unlock, setMuted: setMuted, setPaused: setPaused, play: play, setAmbience: setAmbience, setVolumes: setVolumes, update: update,
+    bus: () => ({ master: nMute ? +nMute.gain.value.toFixed(3) : null, sfx: nSfx ? +(nSfx.gain.value * (nMute ? nMute.gain.value : 1)).toFixed(3) : null, amb: nAmb ? +(nAmb.gain.value * (nMute ? nMute.gain.value : 1)).toFixed(3) : null, music: nMusic ? +(nMusic.gain.value * (nMute ? nMute.gain.value : 1)).toFixed(3) : null, vols: { music: +MVOL.toFixed(3), amb: +AVOL.toFixed(3), sfx: +SVOL.toFixed(3) } }), ready: false, muted: false, unlock: unlock, setMuted: setMuted, setPaused: setPaused, setHidden: setHidden, play: play, setAmbience: setAmbience, setVolumes: setVolumes, update: update,
     music: () => ({ on: bgm.on, missing: bgm.missing, blocked: bgm.blocked, paused: bgm.el ? bgm.el.paused : null, t: bgm.el ? +bgm.el.currentTime.toFixed(2) : 0, vol: bgm.el ? +bgm.el.volume.toFixed(3) : 0, rs: bgm.el ? bgm.el.readyState : null, ns: bgm.el ? bgm.el.networkState : null, dur: bgm.el ? +(bgm.el.duration || 0).toFixed(2) : 0, err: bgm.el && bgm.el.error ? bgm.el.error.code : 0, src: bgm.el ? bgm.el.currentSrc || bgm.el.src : '' }) };
 
   let ctx = null, sr = 44100;
@@ -36,7 +36,7 @@ const AU = (function () {
     if (nAmb) nAmb.gain.setTargetAtTime(0.9 * AVOL, now, .08);
     if (nMusic) nMusic.gain.setTargetAtTime(0.5 * BED * bedDuck, now, .12);
     if (bgm.el) bgm.el.volume = c01(Math.min(1, MVOL));
-    if (MVOL <= 0) bgmStop(); else if (!api.muted && wasMusicOn) bgmStart();
+    if (MVOL <= 0) bgmStop(); else if (!api.muted && wasMusicOn) bgmSync();
   }
   function setVolumes(o) {
     if (!o) return;
@@ -49,6 +49,8 @@ const AU = (function () {
   }
   let wasMusicOn = false;
   const bgm = { el: null, on: false, missing: false, blocked: false };
+  let gamePaused = false;   // UI pause button: the world is frozen, so the track waits
+  let tabHidden = false;    // tab in the background: same, but the two flags stay independent
   let bedDuck = 1;
   function bgmMake() {
     if (bgm.el) return bgm.el;
@@ -60,6 +62,7 @@ const AU = (function () {
     bgm.el = a; return a;
   }
   function bgmStart() {
+    if (gamePaused || tabHidden) return;
     if (api.muted || !(MVOL > 0)) return;
     wasMusicOn = true;
     const a = bgmMake(); if (!a || bgm.missing) return;
@@ -71,7 +74,7 @@ const AU = (function () {
   function bgmMix(dt) {
     const a = bgm.el; if (!a) return;
     const want = bgm.on && !api.muted ? MVOL : 0;
-    if (Math.abs(a.volume - want) > 0.004) a.volume = Math.max(0, Math.min(1, a.volume + (want - a.volume) * Math.min(1, dt * 2.2)));
+    if (Math.abs(a.volume - want) > 0.004) a.volume = Math.max(0, Math.min(1, a.volume + (want - a.volume) * Math.min(1, dt * 7)));   // ~0.35 s fade, no click
   }
   const rnd = Math.random;
   const rr = (a, b) => a + (b - a) * rnd();
@@ -636,12 +639,22 @@ const AU = (function () {
     return api.ready;
   }
   let pausedByPage = false;
-  function setPaused(b) {
-    if (b) bgmStop(); else if (!api.muted) bgmStart();
+  function bgmSync() {
+    if (gamePaused || tabHidden) bgmStop();
+    else if (!api.muted) bgmStart();
+  }
+  function setPaused(b) {                 // the pause button, and a lost GL context
+    gamePaused = !!b;
+    bgmSync();
     if (!ctx) return;
     if (b && ctx.state === 'running') { pausedByPage = true; if (ctx.suspend) ctx.suspend(); }
-    else if (!b && pausedByPage) { pausedByPage = false; if (ctx.resume) { const pr = ctx.resume(); if (pr && pr.then) pr.then(sync, () => {}); } }
+    else if (!b && pausedByPage) { pausedByPage = false; if (ctx.resume) { const pr = ctx.resume(); if (pr && pr.then) pr.then(sync, () => { }); } }
   }
+  function setHidden(b) {                 // document.hidden — independent of the pause button
+    tabHidden = !!b;
+    bgmSync();
+  }
+
   function setMuted(b) {
     api.muted = !!b;
     if (ctx && nMute) nMute.gain.setTargetAtTime(api.muted ? 0 : 1, ctx.currentTime, 0.06);

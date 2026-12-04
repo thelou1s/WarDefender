@@ -130,8 +130,16 @@ const UI = (() => {
     });
   }
   const PAN = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1], KeyA: [1, 0], KeyD: [-1, 0], KeyW: [0, 1], KeyS: [0, -1] };
-  function togglePause() { G.paused = !G.paused; sfx('uiClick', CAM.x, CAM.z, .6); }
-  function cycleSpeed() { G.speed = G.speed % 3 + 1; if (G.paused) G.paused = false; sfx('uiClick', CAM.x, CAM.z, .6); }
+  function togglePause() {
+    G.paused = !G.paused;
+    sfx('uiClick', CAM.x, CAM.z, .6);   // the click lands before the audio context suspends
+    AU.setPaused(G.paused);             // the track stops with the world, not just the simulation
+  }
+  function cycleSpeed() {
+    G.speed = G.speed % 3 + 1;
+    sfx('uiClick', CAM.x, CAM.z, .6);
+    if (G.paused) { G.paused = false; AU.setPaused(false); }
+  }
   function soundTap() { if (AU.ready && U.sndArmed) setMute(!AU.muted); }
   U.sawMonster = type => { if (G.seen[type]) return; G.seen[type] = 1; if (MON[type].tip && U.tips.length < 4) U.tips.push(type); };
   U.keepAwake = () => { try { if (navigator.wakeLock && !document.hidden && (!U.wake || U.wake.released)) navigator.wakeLock.request('screen').then(w => { U.wake = w; }, () => {}); } catch (e) {} };

@@ -98,14 +98,17 @@ This joins `src/*.js` into `index.html` and inlines three.js from `vendor/`.
 `media/happy1.wav` (2.6 MB, 16-bit stereo 44.1 kHz, 14.9 s) loops behind everything. It is played by
 an `<audio>` element, not decoded into the WebAudio graph, because a media element still loads from
 `file://` — the "double-click index.html" path keeps working. The track starts the moment the sound
-switch is on (first click unlocks audio *and* starts it, `M` toggles it) and pauses when you mute or
-switch tabs. If the `media/` folder is missing next to `index.html` the game is simply silent —
+switch is on (first click unlocks audio *and* starts it, `M` toggles it) and stops whenever the world
+does: the pause button (and `P`) freeze the track along with the simulation, muting silences it, and a
+backgrounded tab pauses it. Unpausing picks the track up where it left off rather than restarting it.
+The three bus levels (music / ambience / effects) ship at 100% / 60% / 60% and are editable on the
+engine page (数值 → 音量); 0 means that bus is off. If the `media/` folder is missing next to `index.html` the game is simply silent —
 everything else still runs. On GitHub Pages the folder ships with the site.
 
 ## Version
 
-`0.1.13`. **Every change bumps the patch by `+0.0.1`** (see `AGENTS.md`). It lives in one place,
-`src/00-util.js` (`const VERSION = '0.1.13'`); `tools/build.py`
+`0.1.14`. **Every change bumps the patch by `+0.0.1`** (see `AGENTS.md`). It lives in one place,
+`src/00-util.js` (`const VERSION = '0.1.14'`); `tools/build.py`
 stamps it into the loading screen (`V0.1.0` under the beacon line) and `window.__wd.VERSION`
 exposes it to the test harness. Nothing is printed in the HUD.
 
@@ -177,7 +180,7 @@ writes it and `tools/engine/serve.py` bakes the chosen defaults into the file, s
 
 | option | values | effect |
 | --- | --- | --- |
-| `volmusic` / `volamb` / `volsfx` | 0 – 1 | bus levels: `volmusic` is the `media/happy1.wav` track (0.42 = the shipped level, 0 stops it), `volamb` the wind/fire/drone beds (0.9), `volsfx` the one-shots (1). Any of them at 0 is silence for that bus. The engine page (数值 → 音量) edits the same three numbers. |
+| `volmusic` / `volamb` / `volsfx` | 0 – 1 | bus levels: `volmusic` is the `media/happy1.wav` track (1 = the shipped level, 0 stops it), `volamb` the wind/fire/drone beds (0.6), `volsfx` the one-shots (0.6). Any of them at 0 is silence for that bus. The engine page (数值 → 音量) edits the same three numbers. |
 | `padRing` | `always` (default) · `auto` | the inner ring marks a spot as yours and clickable: with `always` every build spot keeps it — empty ones at r=1.5, occupied ones ringed at r=1.95 around the tower. The outer range ring is unaffected. |
 | `follow` | `hide` (default) · `show` | whether the **button** exists, nothing more. With `hide` the camera still comes back on `0` / `F` / a double-tap; `show` puts the button in the bar. |
 | `camFollow` | `fixed` (default) · `follow` | whether the **camera** drifts toward the fight. `fixed` pins it to the middle of the board — only your own pan/zoom moves it. |

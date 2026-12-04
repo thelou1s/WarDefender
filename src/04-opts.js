@@ -10,7 +10,10 @@
 // view; 1 is the framing the camera has always used, so the middle step is the neutral one.
 const ZOOM_STEPS = [.7, .85, 1, 1.2, 1.45];
 
-const OPTS_DEFAULTS = { padRing: 'always', follow: 'hide', zoom: 1, camFollow: 'fixed', volMusic: 0.42, volAmb: 0.9, volSfx: 1 }; // @opts-defaults
+const OPTS_DEFAULTS = {
+  padRing: 'always', follow: 'hide', zoom: 1, camFollow: 'fixed',
+  volMusic: 1, volAmb: 0.6, volSfx: 0.6,   // 0 = that bus is off
+}; // @opts-defaults
 
 const OPTS = (() => {
   const o = Object.assign({}, OPTS_DEFAULTS);
@@ -48,7 +51,7 @@ const OPTS = (() => {
     o.volAmb = vol(HASH.volamb, o.volAmb);
     o.volSfx = vol(HASH.volsfx, o.volSfx);
   } else {
-    o.volMusic = vol(o.volMusic, 0.42); o.volAmb = vol(o.volAmb, 0.9); o.volSfx = vol(o.volSfx, 1);
+    o.volMusic = vol(o.volMusic, 1); o.volAmb = vol(o.volAmb, 0.6); o.volSfx = vol(o.volSfx, 0.6);
   }
   return o;
 })();

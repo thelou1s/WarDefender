@@ -868,7 +868,7 @@ open http://127.0.0.1:8787/            # 在这个页面里编辑</pre>
     $('#audioBody').innerHTML = `
       <table class="sheet"><caption>背景音乐（循环）</caption>
         <thead><tr><th>文件</th><th>时长</th><th>音量</th><th>触发</th></tr></thead>
-        <tbody><tr><td class="name">media/happy1.wav</td><td class="num">14.9 s</td><td class="num">0.42</td>
+        <tbody><tr><td class="name">media/happy1.wav</td><td class="num">14.9 s</td><td class="num">${(D.optsDefaults && D.optsDefaults.volMusic) || 0}</td>
           <td class="dim">声音开关打开时开始，关掉即停；切到后台自动暂停。文件由 <code>&lt;audio&gt;</code> 流式播放，<code>file://</code> 双击也能响。</td></tr></tbody></table>
       <table class="sheet"><caption>合成音效（31 个，全部 WebAudio 现场合成）</caption>
         <thead><tr><th>名称</th><th>冷却 s</th><th>尾音 s</th><th>增益</th><th>并发档</th></tr></thead>
