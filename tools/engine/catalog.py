@@ -87,6 +87,12 @@ K = [
     ("shell.loading", "shell", "Lighting the beacon", "加载文案", 24, "正在点亮灯塔"),
     ("shell.error", "shell", "WarDefender could not start.", "WebGL2 缺失", 30, "WarDefender 无法启动"),
     ("shell.errorHint", "shell", "It needs a browser with WebGL 2 turned on.", "WebGL2 缺失说明", 44, "需要开启 WebGL 2 的浏览器"),
+    ("shell.errorWhy", "shell", "WebGL 2 is off in this browser right now.", "错误页·原因", 44, "这个浏览器现在用不了 WebGL 2"),
+    ("shell.fix1", "shell", "Quit the browser completely (not just this tab) and open it again.", "错误页·修复 1", 64, "把浏览器完全退出（不只是关标签页），重新打开"),
+    ("shell.fix2", "shell", "If that fails, restart the machine: a wedged GPU driver hits every 3D page.", "错误页·修复 2", 74, "还不行就重启电脑：显卡驱动卡住时所有 3D 网页都会失败"),
+    ("shell.fix3", "shell", "Check chrome://gpu for \"hardware acceleration\", or try Safari or another browser.", "错误页·修复 3", 74, "看一下 chrome://gpu 里的硬件加速状态，或换 Safari 等浏览器"),
+    ("shell.retry", "shell", "Try again", "错误页·重试按钮", 12, "重试"),
+    ("shell.diag", "shell", "WebGL 2 available: {ok} · {ua}", "错误页·诊断行", 64, "WebGL 2 可用：{ok} · {ua}"),
 ]
 
 TOWERS = {

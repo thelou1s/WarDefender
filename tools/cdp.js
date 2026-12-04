@@ -13,7 +13,7 @@ const quit = (code = 0) => {
   if (closed) return; closed = true;
   try { if (ws) ws.close(); } catch (e) { }
   try { chrome.kill('SIGKILL'); } catch (e) { }
-  try { require('child_process').execFileSync('pkill', ['-9', '-f', '--user-data-dir=' + prof], { stdio: 'ignore' }); } catch (e) { }
+  try { require('child_process').execFileSync('pkill', ['-9', '-f', '--', '--user-data-dir=' + prof], { stdio: 'ignore' }); } catch (e) { }
   try { fs.rmSync(prof, { recursive: true, force: true }); } catch (e) { }
   process.exit(code);
 };

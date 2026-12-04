@@ -23,7 +23,18 @@ function fsMat(frag, uniforms) {
 
 function initRenderer() {
   const canvas = R.canvas = document.getElementById('gl');
-  const r = R.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, stencil: false, powerPreference: 'high-performance' });
+  // A context request can fail even when WebGL 2 is available: asking for the discrete
+  // GPU on a laptop that has just fallen back, or a driver that is mid-recovery, both
+  // throw here. Step down through cheaper requests before giving up.
+  const r = R.renderer = (() => {
+    const base = { canvas, antialias: false, alpha: false, stencil: false };
+    const tries = [{ powerPreference: 'high-performance' }, {}, { powerPreference: 'low-power' }, { powerPreference: 'low-power', failIfMajorPerformanceCaveat: false }];
+    let err = null;
+    for (const extra of tries) {
+      try { return new THREE.WebGLRenderer(Object.assign({}, base, extra)); } catch (e) { err = e; }
+    }
+    throw err;
+  })();
   r.setPixelRatio(1);
   r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
   r.toneMapping = THREE.NoToneMapping;

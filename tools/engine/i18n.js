@@ -736,6 +736,66 @@ window.WD_I18N = {
    }
   },
   {
+   "k": "shell.errorWhy",
+   "g": "shell",
+   "en": "WebGL 2 is off in this browser right now.",
+   "where": "错误页·原因",
+   "max": 44,
+   "t": {
+    "zh-Hans": "这个浏览器现在用不了 WebGL 2"
+   }
+  },
+  {
+   "k": "shell.fix1",
+   "g": "shell",
+   "en": "Quit the browser completely (not just this tab) and open it again.",
+   "where": "错误页·修复 1",
+   "max": 64,
+   "t": {
+    "zh-Hans": "把浏览器完全退出（不只是关标签页），重新打开"
+   }
+  },
+  {
+   "k": "shell.fix2",
+   "g": "shell",
+   "en": "If that fails, restart the machine: a wedged GPU driver hits every 3D page.",
+   "where": "错误页·修复 2",
+   "max": 74,
+   "t": {
+    "zh-Hans": "还不行就重启电脑：显卡驱动卡住时所有 3D 网页都会失败"
+   }
+  },
+  {
+   "k": "shell.fix3",
+   "g": "shell",
+   "en": "Check chrome://gpu for \"hardware acceleration\", or try Safari or another browser.",
+   "where": "错误页·修复 3",
+   "max": 74,
+   "t": {
+    "zh-Hans": "看一下 chrome://gpu 里的硬件加速状态，或换 Safari 等浏览器"
+   }
+  },
+  {
+   "k": "shell.retry",
+   "g": "shell",
+   "en": "Try again",
+   "where": "错误页·重试按钮",
+   "max": 12,
+   "t": {
+    "zh-Hans": "重试"
+   }
+  },
+  {
+   "k": "shell.diag",
+   "g": "shell",
+   "en": "WebGL 2 available: {ok} · {ua}",
+   "where": "错误页·诊断行",
+   "max": 64,
+   "t": {
+    "zh-Hans": "WebGL 2 可用：{ok} · {ua}"
+   }
+  },
+  {
    "k": "tower.archer.name",
    "g": "towers",
    "en": "Archer tower",

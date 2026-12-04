@@ -151,6 +151,23 @@ python3 tools/engine/serve.py      # then open http://127.0.0.1:8787/
 See [tools/engine/README.md](tools/engine/README.md) for the data flow and the roadmap for
 the numbers, assets, audio and runtime tabs.
 
+## If the page says it needs WebGL 2
+
+That screen is the game's own catch: `new THREE.WebGLRenderer()` threw, and three r170 has
+no WebGL 1 fallback. It is not about the version of the browser — Chrome 158 can fail to
+create a context when its GPU process cannot bring up the Metal path. To tell the two cases
+apart, run this in the console of the failing tab:
+
+```js
+document.createElement('canvas').getContext('webgl2')
+```
+
+`null` means the browser cannot give any page a WebGL 2 context, so 3D pages everywhere will
+fail. The page now lists the three things worth trying (quit the browser fully, restart the
+machine, check `chrome://gpu`), plus a retry button. As a stopgap Chrome can be started on
+the CPU rasteriser with `open -na "Google Chrome" --args --user-data-dir=/tmp/soft --use-angle=swiftshader`,
+which is slow and warm but draws the game.
+
 ## Development tools
 
 Both tools drive headless Chrome and need Node 22 or newer. Set `CHROME` if Chrome is not in the default macOS location, and `FFMPEG` if `ffmpeg` is not on your path.

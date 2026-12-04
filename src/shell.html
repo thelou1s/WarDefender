@@ -20,6 +20,14 @@ canvas{position:fixed;left:0;top:0;width:100%;height:100%;display:block;touch-ac
 #hud{pointer-events:none}
 #load{position:fixed;left:0;top:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;color:#e8b04a;font:600 20px/1.5 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;pointer-events:none}
 #load small{color:#a79e8a;font-weight:400;font-size:13px;letter-spacing:.02em}
+#load.fail{pointer-events:auto;font-size:17px}
+#load.fail b{color:#e8b04a}
+#load .fix{list-style:none;margin:16px 0 4px;padding:0;max-width:520px;text-align:left;font:400 13px/1.9 ui-monospace,Menlo,monospace;color:#cbbfa6;counter-reset:f}
+#load .fix li{counter-increment:f;padding-left:26px;position:relative}
+#load .fix li::before{content:counter(f);position:absolute;left:0;color:#e8b04a}
+#load button{margin-top:16px;cursor:pointer;font:600 14px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#0b0d14;background:#e8b04a;border:0;border-radius:3px;padding:11px 22px}
+#load button:hover{background:#ffd9a8}
+#load .why{margin-top:14px;color:#6f6858;font-size:11px}
 #safe{position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 </style>
 </head>

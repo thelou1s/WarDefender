@@ -84,7 +84,7 @@ const PAGE = `(() => {
     if (global.__gone) return; global.__gone = true;
     try { ws.close(); } catch (e) { }
     try { chrome.kill('SIGKILL'); } catch (e) { }
-    try { require('child_process').execFileSync('pkill', ['-9', '-f', '--user-data-dir=' + prof], { stdio: 'ignore' }); } catch (e) { }
+    try { require('child_process').execFileSync('pkill', ['-9', '-f', '--', '--user-data-dir=' + prof], { stdio: 'ignore' }); } catch (e) { }
     try { fs.rmSync(prof, { recursive: true, force: true }); } catch (e) { }
     process.exit(0);
   };

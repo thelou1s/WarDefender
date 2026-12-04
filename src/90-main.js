@@ -191,7 +191,23 @@ function localiseShell() {
 
 function start() {
   try { boot(); }
-  catch (e) { const ld = document.getElementById('load'); if (ld) ld.innerHTML = T('shell.error') + '<br><small>' + T('shell.errorHint') + '</small>'; throw e; }
+  catch (e) {
+    // Say what actually failed and what to do about it, rather than a bare "no WebGL".
+    const ld = document.getElementById('load');
+    if (ld) {
+      let ok = false;
+      try { ok = !!document.createElement('canvas').getContext('webgl2'); } catch (e2) { ok = false; }
+      const ua = (navigator.userAgent.match(/(Chrome|Firefox|Safari|Edg)\/[\d.]+/) || [navigator.platform || '?'])[0];
+      ld.className = 'fail';
+      ld.innerHTML = '<b>' + T('shell.error') + '</b><br><small>' + T('shell.errorHint') + '</small>'
+        + '<ol class="fix">' + [T('shell.fix1'), T('shell.fix2'), T('shell.fix3')].map(l => '<li>' + l + '</li>').join('') + '</ol>'
+        + '<button id="retry">' + T('shell.retry') + '</button>'
+        + '<small class="why">' + T('shell.diag', { ok: ok ? 'yes' : 'no', ua: ua }) + '</small>';
+      const b = document.getElementById('retry');
+      if (b) b.onclick = () => location.reload();
+    }
+    throw e;
+  }
 }
 localiseShell();
 if (HASH.manual || HASH.ff) start(); else requestAnimationFrame(() => setTimeout(start, 0));
