@@ -93,8 +93,8 @@ This joins `src/*.js` into `index.html` and inlines three.js from `vendor/`.
 
 ## Version
 
-`0.1.6`. **Every change bumps the patch by `+0.0.1`** (see `AGENTS.md`). It lives in one place,
-`src/00-util.js` (`const VERSION = '0.1.6'`); `tools/build.py`
+`0.1.7`. **Every change bumps the patch by `+0.0.1`** (see `AGENTS.md`). It lives in one place,
+`src/00-util.js` (`const VERSION = '0.1.7'`); `tools/build.py`
 stamps it into the loading screen (`V0.1.0` under the beacon line) and `window.__wd.VERSION`
 exposes it to the test harness. Nothing is printed in the HUD.
 
@@ -160,7 +160,7 @@ writes it and `tools/engine/serve.py` bakes the chosen defaults into the file, s
 
 | option | values | effect |
 | --- | --- | --- |
-| `padRing` | `auto` (default) · `always` | the inner ring marks a spot as yours and clickable: with `always` every build spot keeps it — empty ones at r=1.5, occupied ones ringed at r=1.95 around the tower. The outer range ring is unaffected. |
+| `padRing` | `always` (default) · `auto` | the inner ring marks a spot as yours and clickable: with `always` every build spot keeps it — empty ones at r=1.5, occupied ones ringed at r=1.95 around the tower. The outer range ring is unaffected. |
 | `follow` | `hide` (default) · `show` | whether the **button** exists, nothing more. With `hide` the camera still comes back on `0` / `F` / a double-tap; `show` puts the button in the bar. |
 | `camFollow` | `fixed` (default) · `follow` | whether the **camera** drifts toward the fight. `fixed` pins it to the middle of the board — only your own pan/zoom moves it. |
 | `zoom` | any value from `ZOOM_STEPS` (`0.7 · 0.85 · 1 · 1.2 · 1.45`), default `1` | the zoom rung the view starts on, and the ladder `+` / `-`, the wheel, the bar buttons and the keys step through. `1` is the framing the game always had. |
@@ -237,7 +237,7 @@ URL flags, for example `index.html#seed=4&fps=1`:
 | `zoom=1.2` | 起始视野档位（`0.7 / 0.85 / 1 / 1.2 / 1.45`，非档位值会吸附到最近档） |
 | `follow=show` | 显示「跟随战场」按钮（默认隐藏；只管按钮，不改变镜头行为） |
 | `camfollow=follow` | 恢复「镜头自动飘向战场」；默认是 `fixed`（钉在原地） |
-| `padring=always` | 每个塔位常亮内圈，含已建塔（引擎「资源」页的开关，写进 localStorage 或源码默认值） |
+| `padring=auto` | 关掉常亮内圈（默认是 `always`：每个塔位常亮，含已建塔） |
 | `noaa=1` | Turn the upscale smoothing off entirely |
 | `noopt=1` | Refresh every shadow map every frame and blur every pixel, for comparing speed |
 | `lang=CODE` | Force a UI language (`en`, `zh-Hans`, `ja`, …) |

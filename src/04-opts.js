@@ -10,7 +10,7 @@
 // view; 1 is the framing the camera has always used, so the middle step is the neutral one.
 const ZOOM_STEPS = [.7, .85, 1, 1.2, 1.45];
 
-const OPTS_DEFAULTS = { padRing: 'auto', follow: 'hide', zoom: 1, camFollow: 'fixed' }; // @opts-defaults
+const OPTS_DEFAULTS = { padRing: 'always', follow: 'hide', zoom: 1, camFollow: 'fixed' }; // @opts-defaults
 
 const OPTS = (() => {
   const o = Object.assign({}, OPTS_DEFAULTS);
@@ -18,8 +18,9 @@ const OPTS = (() => {
     const saved = JSON.parse(localStorage.getItem('wardefender.opts') || '{}');
     if (saved && typeof saved === 'object') for (const k in o) if (saved[k] !== undefined) o[k] = saved[k];
   } catch (e) { }
-  // padRing: 'auto'   — the inner ring on a build spot appears when you hover/aim at it
-  //          'always' — every build spot keeps its inner ring, towers included
+  // padRing: 'always' — default: every build spot keeps its inner ring (towers included), so the
+  //                     things you can click are always visible
+  //          'auto'   — the inner ring only appears when you hover/aim at a spot
   if (HASH.padring !== undefined) o.padRing = String(HASH.padring) === 'always' ? 'always' : 'auto';
   // follow: 'hide' — no "follow the fight" button; double-tap / 0 / F still return the camera
   //         'show' — the button appears whenever you have dragged the view away

@@ -13,7 +13,7 @@ PORT=9000 python3 tools/engine/serve.py
 
 ## 资源页里那个开关
 
-「可建造单元 · 最内圈的圆圈」是第一个真能用的设置项：默认 / 始终显示。它存进 `S.opts`，
+「可建造单元 · 最内圈的圆圈」是第一个真能用的设置项：悬停才显示 / 始终显示（默认）。它存进 `S.opts`，
 随「应用到游戏」写进 `localStorage['wardefender.opts']`，并由 `serve.py` 把默认值烘进
 `src/04-opts.js`（`// @opts-defaults` 那一行），所以重新构建的 `index.html` 会保留你的选择。
 最外圈的射程环不受影响。

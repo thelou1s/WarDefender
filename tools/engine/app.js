@@ -691,7 +691,7 @@ open http://127.0.0.1:8787/            # 在这个页面里编辑</pre>
   const OPT_LABELS = {
     follow: { hide: '1 不显示（默认）', show: '2 显示按钮' },
     camFollow: { follow: '1 跟随战场', fixed: '2 固定不跟随（默认）' },
-    padRing: { auto: '默认', always: '始终显示' },
+    padRing: { auto: '1 悬停才显示', always: '2 始终显示（默认）' },
   };
   function segHTML(key, vals, cur, num) {
     return vals.map((v) => {
@@ -735,8 +735,8 @@ open http://127.0.0.1:8787/            # 在这个页面里编辑</pre>
   }
 
   const PAD_RING_NOTE = {
-    auto: '悬停 / 选中塔位时才出现（原版行为）',
-    always: '每个塔位都常亮一圈（含已建好的塔），一眼看出哪些是我方可交互的',
+    auto: '只有悬停 / 选中塔位时才出现',
+    always: '默认。每个塔位都常亮一圈（含已建好的塔），一眼看出哪些是我方可交互的',
   };
   function renderOpts() {
     renderNumsOpts(); renderOptButtons();

@@ -1363,7 +1363,7 @@ window.WD_DATA = {
   1.45
  ],
  "optsDefaults": {
-  "padRing": "auto",
+  "padRing": "always",
   "follow": "hide",
   "zoom": 1,
   "camFollow": "fixed"
