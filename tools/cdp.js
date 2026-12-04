@@ -5,8 +5,30 @@ const port = 9300 + Math.floor(Math.random() * 500);
 const prof = path.join(require('os').tmpdir(), 'wardefender-chrome-' + port);
 const chrome = spawn(process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', '--use-angle=' + (process.env.ANGLE || 'metal'), '--enable-gpu', '--ignore-gpu-blocklist', '--force-device-scale-factor=' + (process.env.DPR || 1), '--window-size=' + size, '--remote-debugging-port=' + port, '--user-data-dir=' + prof, '--autoplay-policy=no-user-gesture-required', '--mute-audio', 'about:blank'], { stdio: 'ignore' });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+let ws = null, closed = false;
+// Chrome is a separate process tree: if this script dies (error, timeout, SIGKILL from a
+// parent) the page would keep running the render loop forever. Tear it down on every exit
+// path, and leave a detached reaper in case we get SIGKILLed and cannot run a handler.
+const quit = (code = 0) => {
+  if (closed) return; closed = true;
+  try { if (ws) ws.close(); } catch (e) { }
+  try { chrome.kill('SIGKILL'); } catch (e) { }
+  try { require('child_process').execFileSync('pkill', ['-9', '-f', '--user-data-dir=' + prof], { stdio: 'ignore' }); } catch (e) { }
+  try { fs.rmSync(prof, { recursive: true, force: true }); } catch (e) { }
+  process.exit(code);
+};
+process.on('exit', () => { try { chrome.kill('SIGKILL'); } catch (e) { } });
+process.on('uncaughtException', e => { console.error('[cdp] ' + ((e && e.stack) || e)); quit(1); });
+process.on('unhandledRejection', e => { console.error('[cdp] ' + ((e && e.stack) || e)); quit(1); });
+process.on('SIGINT', () => quit(130));
+process.on('SIGTERM', () => quit(143));
+setTimeout(() => { console.error('[cdp] watchdog: still running after 10 min, closing'); quit(124); }, 600000).unref();
+try {
+  const reaper = 'i=0; while kill -0 ' + process.pid + ' 2>/dev/null && [ $i -lt 200 ]; do sleep 5; i=$((i+1)); done; ' +
+    'pkill -9 -f -- "user-data-dir=' + prof + '" >/dev/null 2>&1';
+  spawn('/bin/sh', ['-c', reaper], { detached: true, stdio: 'ignore' }).unref();
+} catch (e) { }
 (async () => {
-  let ws = null;
   for (let i = 0; i < 50 && !ws; i++) { await sleep(150); try { const r = await fetch('http://127.0.0.1:' + port + '/json'); const j = await r.json(); const pg = j.find(t => t.type === 'page'); if (pg) ws = new WebSocket(pg.webSocketDebuggerUrl); } catch (e) { } }
   await new Promise(r => ws.addEventListener('open', r));
   let id = 0; const pend = new Map();
@@ -45,6 +67,5 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     else if (k === 'rotate') { const [w, h] = v.split(',').map(Number); await metrics(w, h); }
     else if (k === 'key') { await send('Input.dispatchKeyEvent', { type: 'keyDown', key: v, text: v.length === 1 ? v : undefined }); await send('Input.dispatchKeyEvent', { type: 'keyUp', key: v }); }
   }
-  ws.close(); chrome.kill(); await sleep(200); try { fs.rmSync(prof, { recursive: true, force: true }); } catch (e) { }
-  process.exit(0);
+  quit(0);
 })();

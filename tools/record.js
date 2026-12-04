@@ -4,6 +4,16 @@ const [mode, seed, arg, out] = process.argv.slice(2); const W = +(process.env.W 
 const port = 9400 + Math.floor(Math.random() * 400), prof = path.join(os.tmpdir(), 'wardefender-rec-' + port);
 const chrome = spawn(process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', '--use-angle=' + (process.env.ANGLE || 'metal'), '--enable-gpu', '--ignore-gpu-blocklist', '--force-device-scale-factor=1', '--window-size=' + W + ',' + H, '--remote-debugging-port=' + port, '--user-data-dir=' + prof, '--mute-audio', 'about:blank'], { stdio: 'ignore' });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+// Same guard as tools/cdp.js: if this script is killed before it can clean up (a parent
+// timeout sends SIGKILL), a detached reaper kills the browser once our pid is gone.
+try {
+  const rp = 'i=0; while kill -0 ' + process.pid + ' 2>/dev/null && [ $i -lt 200 ]; do sleep 5; i=$((i+1)); done; ' +
+    'pkill -9 -f -- "user-data-dir=' + prof + '" >/dev/null 2>&1';
+  spawn('/bin/sh', ['-c', rp], { detached: true, stdio: 'ignore' }).unref();
+} catch (e) { }
+process.on('exit', () => { try { chrome.kill('SIGKILL'); } catch (e) { } });
+process.on('SIGINT', () => { try { chrome.kill('SIGKILL'); } catch (e) { } process.exit(130); });
+process.on('SIGTERM', () => { try { chrome.kill('SIGKILL'); } catch (e) { } process.exit(143); });
 const PAGE = `(() => {
   const cv = document.createElement('canvas'), gl = document.getElementById('gl'), hud = document.getElementById('hud');
   cv.width = gl.width; cv.height = gl.height; const c2 = cv.getContext('2d');
@@ -70,7 +80,14 @@ const PAGE = `(() => {
   await sleep(1500);
   if (process.env.PRE) await ev(process.env.PRE + '; 1');
   console.log('canvas', await ev(PAGE));
-  const quit = async () => { ws.close(); chrome.kill(); await sleep(200); try { fs.rmSync(prof, { recursive: true, force: true }); } catch (e) { } process.exit(0); };
+  const quit = () => {
+    if (global.__gone) return; global.__gone = true;
+    try { ws.close(); } catch (e) { }
+    try { chrome.kill('SIGKILL'); } catch (e) { }
+    try { require('child_process').execFileSync('pkill', ['-9', '-f', '--user-data-dir=' + prof], { stdio: 'ignore' }); } catch (e) { }
+    try { fs.rmSync(prof, { recursive: true, force: true }); } catch (e) { }
+    process.exit(0);
+  };
   if (mode === 'scan') {
     const total = Math.round(+arg * 60);
     for (let f = 0; f < total; f += 600) { const l = await ev('__rec.advance(' + Math.min(600, total - f) + ', false)'); if (l) console.log(l); }

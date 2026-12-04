@@ -155,6 +155,14 @@ the numbers, assets, audio and runtime tabs.
 
 Both tools drive headless Chrome and need Node 22 or newer. Set `CHROME` if Chrome is not in the default macOS location, and `FFMPEG` if `ffmpeg` is not on your path.
 
+`ANGLE=metal` (the default) uses the GPU; `ANGLE=swiftshader` falls back to software
+rendering, which is handy when the GPU context is unhappy but pins several CPU cores while
+a page is open. Either way both scripts kill their browser and delete its profile on exit,
+including on errors and on `SIGINT`/`SIGTERM`, and leave a detached reaper behind so even a
+`SIGKILL`ed run does not leave a page rendering in the background. If you ever see an idle
+`--headless=new … --user-data-dir=…/wardefender-*` process, it is a leftover from an older
+build of these tools: `pkill -9 -f 'user-data-dir=.*wardefender-'` clears it.
+
 ```bash
 node tools/cdp.js "seed=4&ff=30" wait:2000 shot:battle eval:"__wd.G.lives"
 ```
