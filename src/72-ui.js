@@ -304,6 +304,17 @@ const UI = (() => {
       plate(xf2, yf, w, hB, hotF ? { bd: COLR.bdHi, bg: COLR.bg2 } : { bd: '#8a6a3a' }); text(lbl, xf2 + pad, yf + pad - s, COLR.tx);
       U.followRect = { id: 'follow', x: xf2, y: yf, w, h: hB, hot: hotF, fn: () => { camReset(); sfx('uiClick', CAM.x, CAM.z, .6); }, hud: true }; U.hud.push(U.followRect); if (hotF) U.hudHot = true; if (!fits) yUp = yf - g3;
     } else U.followRect = null;
+    // build stamp: sits in the dead space the two button clusters leave. On a wide
+    // screen that is the middle of the bar; on a narrow one it drops the "V", and it
+    // keeps clear of the follow button when that one shares the bar.
+    {
+      const fr = U.followRect && U.followRect.y === yB ? U.followRect : null, xr2 = fr ? fr.x - g3 : xr;
+      const gap = xr2 - xl, want = Math.max(2, Math.round(s * .85));
+      for (const str of ['V' + VERSION, VERSION]) {
+        const k = Math.min(want, Math.floor((gap - 8 * s) / PX.measure(str)));
+        if (k >= 2) { PX.text(c, str, Math.round((xl + xr2) / 2), yB + Math.round((zb - PX.LINE * k) / 2) + k, k, COLR.dim, { align: 'c', alpha: .75 }); break; }
+      }
+    }
     if (tipB && !tch) { const w = tw(tipB.tip) + pad * 2, x = clamp(Math.round(tipB.x - w / 2), 4 * s + iL, Wr - w - 4 * s); plate(x, yB - g3 - hB, w, hB, { bd: COLR.bdHi }); text(tipB.tip, x + pad, yB - g3 - hB + pad - s, COLR.tx); yUp = Math.min(yUp, yB - g3 - hB - g3); }
     const wrap = (str, maxW) => { const out = []; let cur2 = ''; for (const wd of str.split(' ')) { const t = cur2 ? cur2 + ' ' + wd : wd; if (cur2 && tw(t) > maxW) { out.push(cur2); cur2 = wd; } else cur2 = t; } if (cur2) out.push(cur2); return out; };
     const boxW = Wr - iL - 10 * s;

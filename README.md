@@ -91,6 +91,13 @@ python3 tools/build.py
 
 This joins `src/*.js` into `index.html` and inlines three.js from `vendor/`.
 
+## Version
+
+`0.1.0`. It lives in one place, `src/00-util.js` (`const VERSION = '0.1.0'`); `tools/build.py`
+stamps it into the loading screen, and the game prints `V0.1.0` in the dead space at the
+bottom of the screen between the two button clusters (it drops the `V` on very narrow
+screens and shifts around the "follow" button when that one is showing).
+
 ## Layout
 
 | Path | Contents |

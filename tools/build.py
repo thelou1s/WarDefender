@@ -35,8 +35,17 @@ def game():
     return code
 
 
+def version():
+    """The one place the version lives: src/00-util.js."""
+    src = open(os.path.join(ROOT, 'src', '00-util.js'), encoding='utf-8').read()
+    head = src.split('\n', 3)[0]
+    start = head.index("'") + 1
+    return head[start:head.index("'", start)]
+
+
 def main():
     shell = open(os.path.join(ROOT, 'src', 'shell.html'), encoding='utf-8').read()
+    shell = shell.replace('__VERSION__', version())
     html = shell.replace('/*__THREE__*/', three_classic()).replace('/*__GAME__*/', game())
     outs = [os.path.join(ROOT, 'index.html')] + sys.argv[1:]
     for out in outs:
