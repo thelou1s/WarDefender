@@ -21,7 +21,7 @@ PORT=9000 python3 tools/engine/serve.py
 | `follow` | 分段按钮 | `hide` / `show`（右下角「跟随战场」按钮） |
 | `zoom` | 分段按钮 | `ZOOM_STEPS` 里的档位，默认中间档 |
 | `camFollow` | 分段按钮 | `follow` / `fixed`（镜头本身是否漂移） |
-| `volMusic` / `volAmb` / `volSfx` | 滑动条 0–100 | 背景音乐 / 背景音效 / 音效；**0 = 该路关闭**（音乐连 `happy1.wav` 一起停） |
+| `volMusic` / `volAmb` / `volSfx` | 滑动条 0–100 | 背景音乐 / 背景音效 / 音效；**0 = 该路关闭**（音乐连 `happy1.mp3` 一起停） |
 
 滑动条是即时的，三条路都能生效：
 

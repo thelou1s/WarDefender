@@ -16,10 +16,10 @@ const AU = (function () {
   const mus = { nextChord: 0, chord: 0, lastNote: -1, timpAt: 0, timpN: 0 };
 
   // ── background music ──────────────────────────────────────────────────────
-  // media/happy1.wav loops behind everything. It lives in an <audio> element instead of the
+  // media/happy1.mp3 loops behind everything. It lives in an <audio> element instead of the
   // WebAudio graph on purpose: a media element still loads from file://, which the "double-click
   // index.html" path needs, while decodeAudioData/fetch is blocked there.
-  const BGM_URL = 'media/happy1.wav', BGM_VOL = 0.42;
+  const BGM_URL = 'media/happy1.mp3', BGM_VOL = 0.42;
   // volumes come from the engine page (src/04-opts.js); 0 means that bus is off
   const c01 = (v) => Math.max(0, Math.min(1, v));
   let MVOL = c01(OPTS.volMusic === undefined ? BGM_VOL : +OPTS.volMusic);

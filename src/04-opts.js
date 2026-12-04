@@ -42,7 +42,7 @@ const OPTS = (() => {
   if (HASH.zoom !== undefined) o.zoom = +HASH.zoom || o.zoom;
   o.zoom = ZOOM_STEPS.reduce((b, v) => (Math.abs(v - o.zoom) < Math.abs(b - o.zoom) ? v : b), ZOOM_STEPS[0]);
   // volumes: 0 turns that bus off entirely (music stops the track, the beds go silent).
-  //   volMusic — background track (media/happy1.wav) and the procedural bed behind it
+  //   volMusic — background track (media/happy1.mp3) and the procedural bed behind it
   //   volAmb   — ambience beds: wind, fire, drone
   //   volSfx   — one-shot effects: hits, coins, bells, ui clicks
   const vol = (v, dflt) => { const n = v === undefined ? dflt : +v; return isFinite(n) ? Math.max(0, Math.min(1, n)) : dflt; };

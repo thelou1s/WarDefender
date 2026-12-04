@@ -714,7 +714,7 @@ open http://127.0.0.1:8787/            # 在这个页面里编辑</pre>
     }).join('');
   }
   const VOL_ROWS = [
-    ['volMusic', '背景音乐', '循环播放 media/happy1.wav，以及它后面那层程序化和弦；0 = 不放。'],
+    ['volMusic', '背景音乐', '循环播放 media/happy1.mp3，以及它后面那层程序化和弦；0 = 不放。'],
     ['volAmb', '背景音效', '环境铺底：风声、火声、低鸣；0 = 全静音。'],
     ['volSfx', '音效', '打击、金币、钟声、界面点按；0 = 全静音。'],
   ];
@@ -740,7 +740,14 @@ open http://127.0.0.1:8787/            # 在这个页面里编辑</pre>
     </tr>`;
   }
   // Wide tables scroll sideways on a phone instead of being squeezed to nothing.
+  function unwrapSheets(root) {
+    (root || document).querySelectorAll('div.tw').forEach((d) => {
+      while (d.firstChild) d.parentNode.insertBefore(d.firstChild, d);
+      d.remove();
+    });
+  }
   function wrapSheets(root) {
+    if (!isMob()) { unwrapSheets(root); return; }   // desktop shows the plain tables
     (root || document).querySelectorAll('table.sheet').forEach((t) => {
       if (t.parentElement && t.parentElement.classList.contains('tw')) return;
       const d = document.createElement('div'); d.className = 'tw';
@@ -868,7 +875,7 @@ open http://127.0.0.1:8787/            # 在这个页面里编辑</pre>
     $('#audioBody').innerHTML = `
       <table class="sheet"><caption>背景音乐（循环）</caption>
         <thead><tr><th>文件</th><th>时长</th><th>音量</th><th>触发</th></tr></thead>
-        <tbody><tr><td class="name">media/happy1.wav</td><td class="num">14.9 s</td><td class="num">${(D.optsDefaults && D.optsDefaults.volMusic) || 0}</td>
+        <tbody><tr><td class="name">media/happy1.mp3</td><td class="num">14.9 s</td><td class="num">${pct((DATA.optsDefaults && DATA.optsDefaults.volMusic) || 0)}</td>
           <td class="dim">声音开关打开时开始，关掉即停；切到后台自动暂停。文件由 <code>&lt;audio&gt;</code> 流式播放，<code>file://</code> 双击也能响。</td></tr></tbody></table>
       <table class="sheet"><caption>合成音效（31 个，全部 WebAudio 现场合成）</caption>
         <thead><tr><th>名称</th><th>冷却 s</th><th>尾音 s</th><th>增益</th><th>并发档</th></tr></thead>
@@ -1056,7 +1063,10 @@ open http://127.0.0.1:8787/            # 在这个页面里编辑</pre>
       if (b) { setMobPane(b.dataset.mob); return; }
     });
     setMobPane(isMob() ? 'keys' : 'keys');
-    MOB.addEventListener('change', () => { if (!isMob()) { const g = $('#langGrid'); if (g) g.removeAttribute('data-mob'); } else setMobPane(mobPane()); });
+    MOB.addEventListener('change', () => {
+      if (!isMob()) { const g = $('#langGrid'); if (g) g.removeAttribute('data-mob'); } else setMobPane(mobPane());
+      showTab(document.querySelector('.rail button.on').dataset.tab);   // re-lay the current tab for the new width
+    });
 
     // volume sliders: live on drag, no re-render so the thumb keeps its grab
     document.addEventListener('input', (e) => {
