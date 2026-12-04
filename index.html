@@ -35,7 +35,7 @@ canvas{position:fixed;left:0;top:0;width:100%;height:100%;display:block;touch-ac
 <canvas id="gl"></canvas>
 <canvas id="hud"></canvas>
 <div id="safe"></div>
-<div id="load">WarDefender<br><small>Lighting the beacon</small><br><small>V0.1.8</small></div>
+<div id="load">WarDefender<br><small>Lighting the beacon</small><br><small>V0.1.9</small></div>
 <script>var THREE=(function(){/**
  * @license
  * Copyright 2010-2024 Three.js Authors
@@ -45,7 +45,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
 return {ACESFilmicToneMapping:et,AddEquation:y,AddOperation:J,AdditiveAnimationBlendMode:ze,AdditiveBlending:g,AgXToneMapping:it,AlphaFormat:Bt,AlwaysCompare:Tn,AlwaysDepth:V,AlwaysStencilFunc:gn,AmbientLight:fp,AnimationAction:rm,AnimationClip:zd,AnimationLoader:Yd,AnimationMixer:am,AnimationObjectGroup:im,AnimationUtils:Ed,ArcCurve:Wh,ArrayCamera:Xl,ArrowHelper:Qm,AttachedBindMode:st,Audio:Hp,AudioAnalyser:Yp,AudioContext:Cp,AudioListener:Vp,AudioLoader:Ip,AxesHelper:tf,BackSide:d,BasicDepthPacking:Ge,BasicShadowMap:o,BatchedMesh:mh,Bone:Fc,BooleanKeyframeTrack:Ld,Box2:ym,Box3:Li,Box3Helper:Ym,BoxGeometry:ks,BoxHelper:qm,BufferAttribute:cs,BufferGeometry:Es,BufferGeometryLoader:Sp,ByteType:At,Cache:Vd,Camera:js,CameraHelper:Wm,CanvasTexture:Vh,CapsuleGeometry:uu,CatmullRomCurve3:Jh,CineonToneMapping:tt,CircleGeometry:du,ClampToEdgeWrapping:mt,Clock:Np,Color:Kr,ColorKeyframeTrack:Ud,ColorManagement:ai,CompressedArrayTexture:zh,CompressedCubeTexture:kh,CompressedTexture:Bh,CompressedTextureLoader:Zd,ConeGeometry:mu,ConstantAlphaFactor:B,ConstantColorFactor:O,Controls:nf,CubeCamera:$s,CubeReflectionMapping:lt,CubeRefractionMapping:ct,CubeTexture:Qs,CubeTextureLoader:Kd,CubeUVReflectionMapping:dt,CubicBezierCurve:tu,CubicBezierCurve3:eu,CubicInterpolant:Rd,CullFaceBack:r,CullFaceFront:s,CullFaceFrontBack:a,CullFaceNone:i,Curve:Hh,CurvePath:lu,CustomBlending:x,CustomToneMapping:nt,CylinderGeometry:pu,Cylindrical:vm,Data3DTexture:Ei,DataArrayTexture:Ti,DataTexture:Bc,DataTextureLoader:$d,DataUtils:as,DecrementStencilOp:sn,DecrementWrapStencilOp:on,DefaultLoadingManager:Gd,DepthFormat:Gt,DepthStencilFormat:Wt,DepthTexture:Ya,DetachedBindMode:at,DirectionalLight:mp,DirectionalLightHelper:Vm,DiscreteInterpolant:Id,DodecahedronGeometry:gu,DoubleSide:p,DstAlphaFactor:P,DstColorFactor:U,DynamicCopyUsage:Ln,DynamicDrawUsage:En,DynamicReadUsage:Cn,EdgesGeometry:Mu,EllipseCurve:Gh,EqualCompare:xn,EqualDepth:W,EqualStencilFunc:un,EquirectangularReflectionMapping:ht,EquirectangularRefractionMapping:ut,Euler:fr,EventDispatcher:Bn,ExtrudeGeometry:Ku,FileLoader:qd,Float16BufferAttribute:vs,Float32BufferAttribute:_s,FloatType:Lt,Fog:ic,FogExp2:nc,FramebufferTexture:Fh,FrontSide:u,Frustum:oa,GLBufferAttribute:um,GLSL1:Dn,GLSL3:Nn,GreaterCompare:Mn,GreaterDepth:j,GreaterEqualCompare:bn,GreaterEqualDepth:X,GreaterEqualStencilFunc:fn,GreaterStencilFunc:pn,GridHelper:Om,Group:jl,HalfFloatType:Ut,HemisphereLight:ep,HemisphereLightHelper:Nm,IcosahedronGeometry:Qu,ImageBitmapLoader:Ap,ImageLoader:Jd,ImageUtils:fi,IncrementStencilOp:rn,IncrementWrapStencilOp:an,InstancedBufferAttribute:Hc,InstancedBufferGeometry:Mp,InstancedInterleavedBuffer:hm,InstancedMesh:Jc,Int16BufferAttribute:ps,Int32BufferAttribute:fs,Int8BufferAttribute:hs,IntType:It,InterleavedBuffer:sc,InterleavedBufferAttribute:oc,Interpolant:Ad,InterpolateDiscrete:Le,InterpolateLinear:Ue,InterpolateSmooth:De,InvertStencilOp:ln,KeepStencilOp:en,KeyframeTrack:Pd,LOD:Ec,LatheGeometry:hu,Layers:gr,LessCompare:_n,LessDepth:H,LessEqualCompare:yn,LessEqualDepth:G,LessEqualStencilFunc:dn,LessStencilFunc:hn,Light:tp,LightProbe:_p,Line:bh,Line3:bm,LineBasicMaterial:fh,LineCurve:nu,LineCurve3:iu,LineDashedMaterial:yd,LineLoop:Rh,LineSegments:Ah,LinearFilter:Mt,LinearInterpolant:Cd,LinearMipMapLinearFilter:wt,LinearMipMapNearestFilter:bt,LinearMipmapLinearFilter:Tt,LinearMipmapNearestFilter:St,LinearSRGBColorSpace:Ke,LinearToneMapping:$,LinearTransfer:$e,Loader:Wd,LoaderUtils:yp,LoadingManager:Hd,LoopOnce:Ce,LoopPingPong:Pe,LoopRepeat:Ie,LuminanceAlphaFormat:Ht,LuminanceFormat:Vt,MOUSE:e,Material:ts,MaterialLoader:xp,MathUtils:Zn,Matrix2:_m,Matrix3:Kn,Matrix4:sr,MaxEquation:T,Mesh:Bs,MeshBasicMaterial:es,MeshDepthMaterial:Ol,MeshDistanceMaterial:Fl,MeshLambertMaterial:_d,MeshMatcapMaterial:xd,MeshNormalMaterial:vd,MeshPhongMaterial:fd,MeshPhysicalMaterial:md,MeshStandardMaterial:pd,MeshToonMaterial:gd,MinEquation:b,MirroredRepeatWrapping:ft,MixOperation:Z,MultiplyBlending:_,MultiplyOperation:Y,NearestFilter:gt,NearestMipMapLinearFilter:yt,NearestMipMapNearestFilter:_t,NearestMipmapLinearFilter:xt,NearestMipmapNearestFilter:vt,NeutralToneMapping:rt,NeverCompare:vn,NeverDepth:k,NeverStencilFunc:cn,NoBlending:m,NoColorSpace:Ze,NoToneMapping:K,NormalAnimationBlendMode:Be,NormalBlending:f,NotEqualCompare:Sn,NotEqualDepth:q,NotEqualStencilFunc:mn,NumberKeyframeTrack:Dd,Object3D:Lr,ObjectLoader:bp,ObjectSpaceNormalMap:Ye,OctahedronGeometry:td,OneFactor:E,OneMinusConstantAlphaFactor:z,OneMinusConstantColorFactor:F,OneMinusDstAlphaFactor:L,OneMinusDstColorFactor:D,OneMinusSrcAlphaFactor:I,OneMinusSrcColorFactor:R,OrthographicCamera:ba,PCFShadowMap:l,PCFSoftShadowMap:c,PMREMGenerator:Na,Path:cu,PerspectiveCamera:Js,Plane:ra,PlaneGeometry:ha,PlaneHelper:Zm,PointLight:dp,PointLightHelper:Pm,Points:Dh,PointsMaterial:Ch,PolarGridHelper:Fm,PolyhedronGeometry:fu,PositionalAudio:qp,PropertyBinding:nm,PropertyMixer:Zp,QuadraticBezierCurve:ru,QuadraticBezierCurve3:su,Quaternion:Ri,QuaternionKeyframeTrack:Od,QuaternionLinearInterpolant:Nd,RED_GREEN_RGTC2_Format:Ae,RED_RGTC1_Format:we,REVISION:t,RGBADepthPacking:We,RGBAFormat:kt,RGBAIntegerFormat:Jt,RGBA_ASTC_10x10_Format:xe,RGBA_ASTC_10x5_Format:ge,RGBA_ASTC_10x6_Format:ve,RGBA_ASTC_10x8_Format:_e,RGBA_ASTC_12x10_Format:ye,RGBA_ASTC_12x12_Format:Me,RGBA_ASTC_4x4_Format:le,RGBA_ASTC_5x4_Format:ce,RGBA_ASTC_5x5_Format:he,RGBA_ASTC_6x5_Format:ue,RGBA_ASTC_6x6_Format:de,RGBA_ASTC_8x5_Format:pe,RGBA_ASTC_8x6_Format:me,RGBA_ASTC_8x8_Format:fe,RGBA_BPTC_Format:Se,RGBA_ETC2_EAC_Format:oe,RGBA_PVRTC_2BPPV1_Format:re,RGBA_PVRTC_4BPPV1_Format:ie,RGBA_S3TC_DXT1_Format:$t,RGBA_S3TC_DXT3_Format:Qt,RGBA_S3TC_DXT5_Format:te,RGBDepthPacking:Xe,RGBFormat:zt,RGBIntegerFormat:Zt,RGB_BPTC_SIGNED_Format:be,RGB_BPTC_UNSIGNED_Format:Te,RGB_ETC1_Format:se,RGB_ETC2_Format:ae,RGB_PVRTC_2BPPV1_Format:ne,RGB_PVRTC_4BPPV1_Format:ee,RGB_S3TC_DXT1_Format:Kt,RGDepthPacking:je,RGFormat:qt,RGIntegerFormat:Yt,RawShaderMaterial:dd,Ray:rr,Raycaster:pm,RectAreaLight:gp,RedFormat:Xt,RedIntegerFormat:jt,ReinhardToneMapping:Q,RenderTarget:Si,RepeatWrapping:pt,ReplaceStencilOp:nn,ReverseSubtractEquation:S,RingGeometry:ed,SIGNED_RED_GREEN_RGTC2_Format:Re,SIGNED_RED_RGTC1_Format:Ee,SRGBColorSpace:Je,SRGBTransfer:Qe,Scene:rc,ShaderChunk:ua,ShaderLib:pa,ShaderMaterial:Xs,ShadowMaterial:ud,Shape:Su,ShapeGeometry:nd,ShapePath:ef,ShapeUtils:Yu,ShortType:Rt,Skeleton:Vc,SkeletonHelper:Cm,SkinnedMesh:Oc,Source:vi,Sphere:Ji,SphereGeometry:id,Spherical:gm,SphericalHarmonics3:vp,SplineCurve:au,SpotLight:op,SpotLightHelper:wm,Sprite:Sc,SpriteMaterial:lc,SrcAlphaFactor:C,SrcAlphaSaturateFactor:N,SrcColorFactor:A,StaticCopyUsage:Pn,StaticDrawUsage:wn,StaticReadUsage:Rn,StereoCamera:Dp,StreamCopyUsage:Un,StreamDrawUsage:An,StreamReadUsage:In,StringKeyframeTrack:Fd,SubtractEquation:M,SubtractiveBlending:v,TOUCH:n,TangentSpaceNormalMap:qe,TetrahedronGeometry:rd,Texture:yi,TextureLoader:Qd,TextureUtils:Hl,TorusGeometry:sd,TorusKnotGeometry:ad,Triangle:jr,TriangleFanDrawMode:He,TriangleStripDrawMode:Ve,TrianglesDrawMode:ke,TubeGeometry:od,UVMapping:ot,Uint16BufferAttribute:ms,Uint32BufferAttribute:gs,Uint8BufferAttribute:us,Uint8ClampedBufferAttribute:ds,Uniform:om,UniformsGroup:cm,UniformsLib:da,UniformsUtils:Ws,UnsignedByteType:Et,UnsignedInt248Type:Ot,UnsignedInt5999Type:Ft,UnsignedIntType:Pt,UnsignedShort4444Type:Dt,UnsignedShort5551Type:Nt,UnsignedShortType:Ct,VSMShadowMap:h,Vector2:Jn,Vector3:Ci,Vector4:Mi,VectorKeyframeTrack:Bd,VideoTexture:Oh,WebGL3DRenderTarget:Ai,WebGLArrayRenderTarget:wi,WebGLCoordinateSystem:On,WebGLCubeRenderTarget:ta,WebGLMultipleRenderTargets:rf,WebGLRenderTarget:bi,WebGLRenderer:ec,WebGLUtils:Wl,WebGPUCoordinateSystem:Fn,WireframeGeometry:ld,WrapAroundEnding:Fe,ZeroCurvatureEnding:Ne,ZeroFactor:w,ZeroSlopeEnding:Oe,ZeroStencilOp:tn,createCanvasElement:ii};})();</script>
 <script>(function(){
 'use strict';
-const VERSION = '0.1.8';
+const VERSION = '0.1.9';
 const PI = Math.PI, TAU = Math.PI * 2, HPI = Math.PI / 2;
 const clamp = (x, a, b) => x < a ? a : (x > b ? b : x);
 const sat = x => x < 0 ? 0 : (x > 1 ? 1 : x);
@@ -4885,7 +4885,7 @@ const UI = (() => {
   function btnAt(x, y) { const m = U.touch ? 44 : 0; for (const b of U.btns) if (inRect(b, x, y, m)) return b; for (const b of U.hud) if (inRect(b, x, y, m)) return b; return null; }
   function hudAt(x, y) { return inRect(U.menuRect, x, y, 0); }
   function callWave() { touchInput(); if (callWaveEarly()) { sfx('uiClick', CAM.x, CAM.z, .8); buzz(10); } else sfx('uiDeny', CAM.x, CAM.z, .5); }
-  function audioGesture() { if (!AU.ready) AU.unlock(); }
+  function audioGesture() { if (!AU.ready || AU.music().blocked) AU.unlock(); }
   function touchInput() { U.idle = 0; U.manual = true; }
   function toggleCommand() { U.setManual(!U.manual); U.idle = 0; sfx('uiClick', CAM.x, CAM.z, .8); }
   function deny() { U.deny = 1; sfx('uiDeny', CAM.x, CAM.z, .6); buzz([18, 40, 18]); }
@@ -5160,7 +5160,8 @@ const UI = (() => {
 })();
 
 const AU = (function () {
-  const api = { ready: false, muted: false, unlock: unlock, setMuted: setMuted, setPaused: setPaused, play: play, setAmbience: setAmbience, update: update };
+  const api = { ready: false, muted: false, unlock: unlock, setMuted: setMuted, setPaused: setPaused, play: play, setAmbience: setAmbience, update: update,
+    music: () => ({ on: bgm.on, missing: bgm.missing, blocked: bgm.blocked, paused: bgm.el ? bgm.el.paused : null, t: bgm.el ? +bgm.el.currentTime.toFixed(2) : 0, vol: bgm.el ? +bgm.el.volume.toFixed(3) : 0, rs: bgm.el ? bgm.el.readyState : null, ns: bgm.el ? bgm.el.networkState : null, dur: bgm.el ? +(bgm.el.duration || 0).toFixed(2) : 0, err: bgm.el && bgm.el.error ? bgm.el.error.code : 0, src: bgm.el ? bgm.el.currentSrc || bgm.el.src : '' }) };
 
   let ctx = null, sr = 44100;
   let nMaster = null, nMute = null, nSfx = null, nAmb = null, nMusic = null, nRevIn = null;
@@ -5173,6 +5174,35 @@ const AU = (function () {
   const bed = { windG: null, gustG: null, windLP: [], whG: null, whF: null, fireG: null, popBus: null, droneG: null, droneLP: null, timer: 0, popAcc: 0 };
   const mus = { nextChord: 0, chord: 0, lastNote: -1, timpAt: 0, timpN: 0 };
 
+  // ── background music ──────────────────────────────────────────────────────
+  // media/happy1.wav loops behind everything. It lives in an <audio> element instead of the
+  // WebAudio graph on purpose: a media element still loads from file://, which the "double-click
+  // index.html" path needs, while decodeAudioData/fetch is blocked there.
+  const BGM_URL = 'media/happy1.wav', BGM_VOL = 0.42;
+  const bgm = { el: null, on: false, missing: false, blocked: false };
+  let bedDuck = 1;
+  function bgmMake() {
+    if (bgm.el) return bgm.el;
+    let a = null;
+    try { a = new Audio(); } catch (e) { bgm.missing = true; return null; }
+    a.src = BGM_URL; a.loop = true; a.preload = 'auto'; a.volume = 0;
+    a.addEventListener('error', () => { bgm.missing = true; bgm.on = false; });
+    try { a.load(); } catch (e) { }   // explicit: setting src then preload can leave it idle
+    bgm.el = a; return a;
+  }
+  function bgmStart() {
+    if (api.muted) return;
+    const a = bgmMake(); if (!a || bgm.missing) return;
+    bgm.on = true; bgm.blocked = false; a.muted = false;
+    const pr = a.play();
+    if (pr && pr.catch) pr.catch(() => { bgm.on = false; bgm.blocked = true; });   // still locked: retry on the next gesture
+  }
+  function bgmStop() { bgm.on = false; if (bgm.el) { try { bgm.el.pause(); } catch (e) { } } }
+  function bgmMix(dt) {
+    const a = bgm.el; if (!a) return;
+    const want = bgm.on && !api.muted ? BGM_VOL : 0;
+    if (Math.abs(a.volume - want) > 0.004) a.volume = Math.max(0, Math.min(1, a.volume + (want - a.volume) * Math.min(1, dt * 2.2)));
+  }
   const rnd = Math.random;
   const rr = (a, b) => a + (b - a) * rnd();
   const cl = (x, a, b) => (x < a ? a : x > b ? b : x);
@@ -5732,10 +5762,12 @@ const AU = (function () {
     }
     if (ctx.state !== 'running' && ctx.resume) { const pr = ctx.resume(); if (pr && pr.then) pr.then(sync, () => {}); }
     sync();
+    if (!api.muted) bgmStart();
     return api.ready;
   }
   let pausedByPage = false;
   function setPaused(b) {
+    if (b) bgmStop(); else if (!api.muted) bgmStart();
     if (!ctx) return;
     if (b && ctx.state === 'running') { pausedByPage = true; if (ctx.suspend) ctx.suspend(); }
     else if (!b && pausedByPage) { pausedByPage = false; if (ctx.resume) { const pr = ctx.resume(); if (pr && pr.then) pr.then(sync, () => {}); } }
@@ -5743,9 +5775,13 @@ const AU = (function () {
   function setMuted(b) {
     api.muted = !!b;
     if (ctx && nMute) nMute.gain.setTargetAtTime(api.muted ? 0 : 1, ctx.currentTime, 0.06);
+    if (api.muted) bgmStop(); else bgmStart();
   }
   function setP(key, param, v, now) { if (Math.abs(v - app[key]) > 0.004) { app[key] = v; param.setTargetAtTime(v, now, 0.12); } }
   function update(dt) {
+    bgmMix(cl(+dt || 0.016, 0, 0.1));
+    const duck = bgm.on && !bgm.missing && !api.muted ? 0 : 1;
+    if (duck !== bedDuck) { bedDuck = duck; if (ctx && nMusic) nMusic.gain.setTargetAtTime(0.5 * bedDuck, ctx.currentTime, 0.8); }
     if (!ctx) return;
     sync();
     if (!api.ready) return;
@@ -5758,7 +5794,7 @@ const AU = (function () {
       app.tension = cur.tension;
       bed.droneG.gain.setTargetAtTime(cur.tension * 0.1, now, 0.3);
       bed.droneLP.frequency.setTargetAtTime(280 + 220 * cur.tension, now, 0.3);
-      nMusic.gain.setTargetAtTime(0.5 + 0.15 * cur.tension, now, 0.3);
+      nMusic.gain.setTargetAtTime((0.5 + 0.15 * cur.tension) * bedDuck, now, 0.3);
     }
     bed.timer -= dt;
     if (bed.timer <= 0) {
@@ -5974,7 +6010,7 @@ function boot() {
   document.addEventListener('visibilitychange', () => { AU.setPaused(document.hidden); UI.dropTouches(); if (!document.hidden) { _last = performance.now(); UI.keepAwake(); } });
   window.addEventListener('blur', () => UI.dropTouches());
   for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => setTimeout(resizeRenderer, 60));
-  window.__wd = { VERSION, OPTS, ZOOM_STEPS, camZoomStep, camZoomMax, camZoomMin, G, R, CAM, UI, LT, FX, AI, PX, MON, I18N, T, step, setPhase, spawnMonster, hitMonster, MAT, tick(dt, render) { R.frameDt = dt; step(dt); R.fade = 1; applyCamera(); if (render) renderFrame(); UI.draw(); }, bench(n = 40) { const gl = R.renderer.getContext(), px = new Uint8Array(4); applyCamera(); renderFrame(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); const t0 = performance.now(); for (let i = 0; i < n; i++) { applyCamera(); renderFrame(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); } return +((performance.now() - t0) / n).toFixed(2); }, build(i, kind, lvl) { const pad = G.B.pads[i]; if (pad.tower) return; G.gold += 999; const t = buildTower(pad, kind, false); for (let k = 0; k < 90; k++) step(1 / 30); for (let l = 0; l < (lvl || 0); l++) { G.gold += 999; upgradeTower(t); for (let k = 0; k < 90; k++) step(1 / 30); } return t.kind + t.lvl; } };
+  window.__wd = { VERSION, OPTS, AU, ZOOM_STEPS, camZoomStep, camZoomMax, camZoomMin, G, R, CAM, UI, LT, FX, AI, PX, MON, I18N, T, step, setPhase, spawnMonster, hitMonster, MAT, tick(dt, render) { R.frameDt = dt; step(dt); R.fade = 1; applyCamera(); if (render) renderFrame(); UI.draw(); }, bench(n = 40) { const gl = R.renderer.getContext(), px = new Uint8Array(4); applyCamera(); renderFrame(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); const t0 = performance.now(); for (let i = 0; i < n; i++) { applyCamera(); renderFrame(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); } return +((performance.now() - t0) / n).toFixed(2); }, build(i, kind, lvl) { const pad = G.B.pads[i]; if (pad.tower) return; G.gold += 999; const t = buildTower(pad, kind, false); for (let k = 0; k < 90; k++) step(1 / 30); for (let l = 0; l < (lvl || 0); l++) { G.gold += 999; upgradeTower(t); for (let k = 0; k < 90; k++) step(1 / 30); } return t.kind + t.lvl; } };
   if (HASH.k) G.k = +HASH.k;
   if (HASH.ff) { const n = Math.round(+HASH.ff * 30); for (let i = 0; i < n; i++) step(1 / 30); CAM.sx = CAM.fx; CAM.sz = CAM.fz; R.fade = 1; }
   if (HASH.phase) setPhase(HASH.phase);

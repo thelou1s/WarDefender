@@ -2,4 +2,5 @@
 tools/shots/
 *.video.mp4
 *.wav
+!media/*.wav
 clips/

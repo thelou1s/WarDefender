@@ -93,10 +93,19 @@ python3 tools/build.py
 
 This joins `src/*.js` into `index.html` and inlines three.js from `vendor/`.
 
+## Music
+
+`media/happy1.wav` (2.6 MB, 16-bit stereo 44.1 kHz, 14.9 s) loops behind everything. It is played by
+an `<audio>` element, not decoded into the WebAudio graph, because a media element still loads from
+`file://` — the "double-click index.html" path keeps working. The track starts the moment the sound
+switch is on (first click unlocks audio *and* starts it, `M` toggles it) and pauses when you mute or
+switch tabs. If the `media/` folder is missing next to `index.html` the game is simply silent —
+everything else still runs. On GitHub Pages the folder ships with the site.
+
 ## Version
 
-`0.1.8`. **Every change bumps the patch by `+0.0.1`** (see `AGENTS.md`). It lives in one place,
-`src/00-util.js` (`const VERSION = '0.1.8'`); `tools/build.py`
+`0.1.9`. **Every change bumps the patch by `+0.0.1`** (see `AGENTS.md`). It lives in one place,
+`src/00-util.js` (`const VERSION = '0.1.9'`); `tools/build.py`
 stamps it into the loading screen (`V0.1.0` under the beacon line) and `window.__wd.VERSION`
 exposes it to the test harness. Nothing is printed in the HUD.
 

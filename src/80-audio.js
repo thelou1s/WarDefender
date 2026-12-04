@@ -1,5 +1,6 @@
 const AU = (function () {
-  const api = { ready: false, muted: false, unlock: unlock, setMuted: setMuted, setPaused: setPaused, play: play, setAmbience: setAmbience, update: update };
+  const api = { ready: false, muted: false, unlock: unlock, setMuted: setMuted, setPaused: setPaused, play: play, setAmbience: setAmbience, update: update,
+    music: () => ({ on: bgm.on, missing: bgm.missing, blocked: bgm.blocked, paused: bgm.el ? bgm.el.paused : null, t: bgm.el ? +bgm.el.currentTime.toFixed(2) : 0, vol: bgm.el ? +bgm.el.volume.toFixed(3) : 0, rs: bgm.el ? bgm.el.readyState : null, ns: bgm.el ? bgm.el.networkState : null, dur: bgm.el ? +(bgm.el.duration || 0).toFixed(2) : 0, err: bgm.el && bgm.el.error ? bgm.el.error.code : 0, src: bgm.el ? bgm.el.currentSrc || bgm.el.src : '' }) };
 
   let ctx = null, sr = 44100;
   let nMaster = null, nMute = null, nSfx = null, nAmb = null, nMusic = null, nRevIn = null;
@@ -12,6 +13,35 @@ const AU = (function () {
   const bed = { windG: null, gustG: null, windLP: [], whG: null, whF: null, fireG: null, popBus: null, droneG: null, droneLP: null, timer: 0, popAcc: 0 };
   const mus = { nextChord: 0, chord: 0, lastNote: -1, timpAt: 0, timpN: 0 };
 
+  // ── background music ──────────────────────────────────────────────────────
+  // media/happy1.wav loops behind everything. It lives in an <audio> element instead of the
+  // WebAudio graph on purpose: a media element still loads from file://, which the "double-click
+  // index.html" path needs, while decodeAudioData/fetch is blocked there.
+  const BGM_URL = 'media/happy1.wav', BGM_VOL = 0.42;
+  const bgm = { el: null, on: false, missing: false, blocked: false };
+  let bedDuck = 1;
+  function bgmMake() {
+    if (bgm.el) return bgm.el;
+    let a = null;
+    try { a = new Audio(); } catch (e) { bgm.missing = true; return null; }
+    a.src = BGM_URL; a.loop = true; a.preload = 'auto'; a.volume = 0;
+    a.addEventListener('error', () => { bgm.missing = true; bgm.on = false; });
+    try { a.load(); } catch (e) { }   // explicit: setting src then preload can leave it idle
+    bgm.el = a; return a;
+  }
+  function bgmStart() {
+    if (api.muted) return;
+    const a = bgmMake(); if (!a || bgm.missing) return;
+    bgm.on = true; bgm.blocked = false; a.muted = false;
+    const pr = a.play();
+    if (pr && pr.catch) pr.catch(() => { bgm.on = false; bgm.blocked = true; });   // still locked: retry on the next gesture
+  }
+  function bgmStop() { bgm.on = false; if (bgm.el) { try { bgm.el.pause(); } catch (e) { } } }
+  function bgmMix(dt) {
+    const a = bgm.el; if (!a) return;
+    const want = bgm.on && !api.muted ? BGM_VOL : 0;
+    if (Math.abs(a.volume - want) > 0.004) a.volume = Math.max(0, Math.min(1, a.volume + (want - a.volume) * Math.min(1, dt * 2.2)));
+  }
   const rnd = Math.random;
   const rr = (a, b) => a + (b - a) * rnd();
   const cl = (x, a, b) => (x < a ? a : x > b ? b : x);
@@ -571,10 +601,12 @@ const AU = (function () {
     }
     if (ctx.state !== 'running' && ctx.resume) { const pr = ctx.resume(); if (pr && pr.then) pr.then(sync, () => {}); }
     sync();
+    if (!api.muted) bgmStart();
     return api.ready;
   }
   let pausedByPage = false;
   function setPaused(b) {
+    if (b) bgmStop(); else if (!api.muted) bgmStart();
     if (!ctx) return;
     if (b && ctx.state === 'running') { pausedByPage = true; if (ctx.suspend) ctx.suspend(); }
     else if (!b && pausedByPage) { pausedByPage = false; if (ctx.resume) { const pr = ctx.resume(); if (pr && pr.then) pr.then(sync, () => {}); } }
@@ -582,9 +614,13 @@ const AU = (function () {
   function setMuted(b) {
     api.muted = !!b;
     if (ctx && nMute) nMute.gain.setTargetAtTime(api.muted ? 0 : 1, ctx.currentTime, 0.06);
+    if (api.muted) bgmStop(); else bgmStart();
   }
   function setP(key, param, v, now) { if (Math.abs(v - app[key]) > 0.004) { app[key] = v; param.setTargetAtTime(v, now, 0.12); } }
   function update(dt) {
+    bgmMix(cl(+dt || 0.016, 0, 0.1));
+    const duck = bgm.on && !bgm.missing && !api.muted ? 0 : 1;
+    if (duck !== bedDuck) { bedDuck = duck; if (ctx && nMusic) nMusic.gain.setTargetAtTime(0.5 * bedDuck, ctx.currentTime, 0.8); }
     if (!ctx) return;
     sync();
     if (!api.ready) return;
@@ -597,7 +633,7 @@ const AU = (function () {
       app.tension = cur.tension;
       bed.droneG.gain.setTargetAtTime(cur.tension * 0.1, now, 0.3);
       bed.droneLP.frequency.setTargetAtTime(280 + 220 * cur.tension, now, 0.3);
-      nMusic.gain.setTargetAtTime(0.5 + 0.15 * cur.tension, now, 0.3);
+      nMusic.gain.setTargetAtTime((0.5 + 0.15 * cur.tension) * bedDuck, now, 0.3);
     }
     bed.timer -= dt;
     if (bed.timer <= 0) {

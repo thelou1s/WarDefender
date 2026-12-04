@@ -28,11 +28,24 @@ class Handler(SimpleHTTPRequestHandler):
     def log_message(self, fmt, *args):  # quieter console
         sys.stderr.write("  %s\n" % (fmt % args))
 
+    def asset(self, path):
+        """Serve a repo file the engine folder does not own (/game -> index.html, /media/*)."""
+        rel = os.path.normpath(path.lstrip("/"))
+        full = os.path.join(ROOT, rel)
+        if not os.path.abspath(full).startswith(ROOT + os.sep) or not os.path.isfile(full):
+            return False
+        ctype = mimetypes.guess_type(full)[0] or "application/octet-stream"
+        self.send_asset(full, ctype, cache="no-store" if rel.endswith(".html") else "max-age=3600")
+        return True
+
     def do_GET(self):
         path = self.path.split("?")[0].split("#")[0]
         if path in ("/game", "/game/", "/play"):
             # the game itself lives one level up from the engine folder
             return self.send_asset(os.path.join(ROOT, "index.html"), "text/html; charset=utf-8")
+        if path.startswith("/media/") or path.startswith("/site/"):
+            if self.asset(path):
+                return
         return super().do_GET()
 
     def do_HEAD(self):
@@ -43,9 +56,12 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
             return
+        if path.startswith("/media/") or path.startswith("/site/"):
+            if self.asset(path):
+                return
         return super().do_HEAD()
 
-    def send_asset(self, path, ctype):
+    def send_asset(self, path, ctype, cache="no-store"):
         try:
             with open(path, "rb") as f:
                 data = f.read()
@@ -55,7 +71,7 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(data)))
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Cache-Control", cache)
         self.end_headers()
         if self.command != "HEAD":
             self.wfile.write(data)
