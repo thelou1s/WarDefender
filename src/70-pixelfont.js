@@ -142,7 +142,7 @@ const PX = (() => {
   function charW(ch) {
     if (glyphs.has(ch)) return glyphs.get(ch).w;
     let w = sysW.get(ch);
-    if (w === undefined) { const c = measurer(); c.font = sysFont(LINE); w = Math.max(4, Math.round(c.measureText(ch).width * 2) / 2); sysW.set(ch, w); }
+    if (w === undefined) { const c = measurer(); c.font = sysFont(LINE * SYS_S); w = Math.max(4, Math.round(c.measureText(ch).width * 2) / 2); sysW.set(ch, w); }
     return w;
   }
   const isBitmap = ch => glyphs.has(ch);
@@ -173,23 +173,41 @@ const PX = (() => {
     if (cur) out.push({ k: kind, t: cur });
     return out;
   }
+  // CJK falls back to a system font; at the pixel font's 9px cell its ink is taller than the cell
+  // and its glyphs look oversized next to the 5x7 caps, so it is set at 88% of the cell.
+  const SYS_S = .88;
+  const sysPx = s => Math.max(8, Math.round(LINE * SYS_S * Math.max(1, Math.round(s || 1))));
   const SYSCACHE = new Map();
+  const SYSMETRIC = new Map();
+  // Ascent/descent of the fallback font at a pixel size. CJK ink is taller than the pixel font's
+  // 9px cell, so anything that stacks text vertically has to ask for the real height.
+  function sysMetric(px) {
+    const key = 'm' + px, hit = SYSMETRIC.get(key);
+    if (hit) return hit;
+    const c = measurer(); c.font = sysFont(px);
+    const m = c.measureText('\u56fdAg');
+    let a = m.actualBoundingBoxAscent, d = m.actualBoundingBoxDescent;
+    if (!(a > 0) || !(d >= 0)) { a = px * .84; d = px * .2; }
+    const v = { a: Math.ceil(a), d: Math.ceil(d) };
+    SYSMETRIC.set(key, v); return v;
+  }
   function runSys(str, color, shadow, outline, s) {
     const key = 'y\u0001' + s + '\u0001' + str + '\u0001' + color + '\u0001' + shadow + '\u0001' + outline;
     const hit = SYSCACHE.get(key);
     if (hit) { SYSCACHE.delete(key); SYSCACHE.set(key, hit); return hit; }
-    const px = Math.max(8, Math.round(LINE * s));
+    const px = sysPx(s);
     const o = outline ? Math.max(1, Math.round(s * .5)) : 0, sh = shadow ? Math.max(1, Math.round(s * .5)) : 0;
     const pad = o + sh;
     const w = Math.round(advance(str) * s) - Math.round(GAP * s);
+    const met = sysMetric(px);
     const cv = document.createElement('canvas');
     cv.width = Math.max(1, w + pad * 2);
-    cv.height = Math.ceil(px * 1.3) + pad * 2;
+    cv.height = met.a + met.d + pad * 2;
     const c = cv.getContext('2d');
-    c.font = sysFont(px); c.textAlign = 'left'; c.textBaseline = 'top';
+    c.font = sysFont(px); c.textAlign = 'left'; c.textBaseline = 'alphabetic';
     const paint = (dx, dy, col) => {
       c.fillStyle = col; let x = pad + dx;
-      for (const ch of str) { c.fillText(ch, x, pad + dy); x += Math.round(glyphW(ch) * s); }
+      for (const ch of str) { c.fillText(ch, x, pad + met.a + dy); x += Math.round(glyphW(ch) * s); }
     };
     if (shadow) for (const d of DIRS) paint(d[0] * sh, d[1] * sh, shadow);
     if (outline) for (const d of DIRS) paint(d[0] * o, d[1] * o, outline);
@@ -265,7 +283,7 @@ const PX = (() => {
         cx += Math.round(advance(part.t) * s);
       } else {
         const e = runSys(part.t, col, op.shadow || '', op.outline || '', s);
-        ctx.drawImage(e.cv, cx - e.pad, dy - Math.round(e.pad * .6), e.cv.width, e.cv.height);
+        ctx.drawImage(e.cv, cx - e.pad, dy - e.pad, e.cv.width, e.cv.height);
         cx += Math.round(advance(part.t) * s);
       }
     }
@@ -523,5 +541,17 @@ const PX = (() => {
     return m ? [m[0], m[1]] : [0, 0];
   }
 
-  return { LINE, CAP, measure, text, wrap, icon, iconSize, icons: Object.keys(ICONS), palette: PAL, needsFallback: str => { for (const ch of String(str)) if (!glyphs.has(ch)) return true; return false; } };
+  function needsFallback(str) { for (const ch of String(str)) if (!glyphs.has(ch)) return true; return false; }
+  function inkH(str, s, outline) {
+    s = Math.max(1, Math.round(s || 1));
+    let h = LINE * s;
+    if (needsFallback(str)) {
+      const px = sysPx(s);
+      const pad = outline ? Math.max(1, Math.round(s * .5)) : 0;
+      const m = sysMetric(px);
+      h = Math.max(h, m.a + m.d + pad * 2);
+    }
+    return h;
+  }
+  return { LINE, CAP, measure, inkH, text, wrap, icon, iconSize, icons: Object.keys(ICONS), palette: PAL, needsFallback };
 })();

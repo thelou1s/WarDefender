@@ -270,7 +270,9 @@ const UI = (() => {
       c.fillStyle = COLR.dark; c.fillRect(x - pix, y - pix, w + 2 * pix, h + 2 * pix);
       c.fillStyle = b.man ? '#7fb6ea' : (b.f > .5 ? '#d9a13c' : b.f > .25 ? '#e0762c' : '#e04a32'); c.fillRect(x, y, Math.max(pix, Math.round(w * b.f)), h);
       c.globalAlpha = 1;
-      if (b.boss) text(b.name, p.x, y - LH - 2 * pix, COLR.tx, { align: 'c', outline: COLR.dark });
+      // the name sits above the bar by its own ink height — CJK/JA names are taller than the
+      // pixel font's cell, so a fixed LINE offset would let them cover the bar
+      if (b.boss) text(b.name, p.x, y - PX.inkH(b.name, s, true) - 3 * pix, COLR.tx, { align: 'c', outline: COLR.dark });
     }
     const [iL, iT, iR, iB] = R.safe, Wr = W - iR, Hb = H - iB, tch = U.touch, mouse = U.inside && !tch && !U.panning;
     const over = (x, y, w, h) => mouse && U.mx >= x && U.mx <= x + w && U.my >= y && U.my <= y + h;
