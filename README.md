@@ -93,7 +93,8 @@ This joins `src/*.js` into `index.html` and inlines three.js from `vendor/`.
 
 ## Version
 
-`0.1.0`. It lives in one place, `src/00-util.js` (`const VERSION = '0.1.0'`); `tools/build.py`
+`0.1.3`. **Every change bumps the patch by `+0.0.1`** (see `AGENTS.md`). It lives in one place,
+`src/00-util.js` (`const VERSION = '0.1.3'`); `tools/build.py`
 stamps it into the loading screen (`V0.1.0` under the beacon line) and `window.__wd.VERSION`
 exposes it to the test harness. Nothing is printed in the HUD.
 
