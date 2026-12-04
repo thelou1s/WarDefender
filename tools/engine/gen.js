@@ -29,6 +29,7 @@ const roster = evalLit(block(read('62-game.js'), 'const ROSTER ='), 'ROSTER');
 const optsSrc = read('04-opts.js');
 const zoomSteps = evalLit(block(optsSrc, 'const ZOOM_STEPS ='), 'ZOOM_STEPS');
 const optsDefaults = evalLit(block(optsSrc, 'const OPTS_DEFAULTS ='), 'OPTS_DEFAULTS');
+const version = (read('00-util.js').match(/const VERSION = '([^']+)'/) || [])[1] || '';
 
 // Audio: the DEF table maps a name to [fn, cooldown, ?, capClass, tail, gain]
 const audioSrc = read('80-audio.js');
@@ -63,6 +64,7 @@ const data = {
   audio,
   zoomSteps,
   optsDefaults,
+  version,
   economy: {
     startGold: 25, startLives: 20, waveBaseBudget: 34, waveBudgetStep: 25,
     hpPerWave: .13, hpPerLevel: .27, levelPerWaves: 5, pressClear: 1.17, pressWin: .8,

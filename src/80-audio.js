@@ -1,7 +1,7 @@
 const AU = (function () {
   const api = {
     // bus levels, for the test harness and the engine page — 0 means that bus is off
-    bus: () => ({ master: nMute ? +nMute.gain.value.toFixed(3) : null, sfx: nSfx ? +(nSfx.gain.value * (nMute ? nMute.gain.value : 1)).toFixed(3) : null, amb: nAmb ? +(nAmb.gain.value * (nMute ? nMute.gain.value : 1)).toFixed(3) : null, music: nMusic ? +(nMusic.gain.value * (nMute ? nMute.gain.value : 1)).toFixed(3) : null, vols: { music: +MVOL.toFixed(3), amb: +AVOL.toFixed(3), sfx: +SVOL.toFixed(3) } }), ready: false, muted: false, unlock: unlock, setMuted: setMuted, setPaused: setPaused, play: play, setAmbience: setAmbience, update: update,
+    bus: () => ({ master: nMute ? +nMute.gain.value.toFixed(3) : null, sfx: nSfx ? +(nSfx.gain.value * (nMute ? nMute.gain.value : 1)).toFixed(3) : null, amb: nAmb ? +(nAmb.gain.value * (nMute ? nMute.gain.value : 1)).toFixed(3) : null, music: nMusic ? +(nMusic.gain.value * (nMute ? nMute.gain.value : 1)).toFixed(3) : null, vols: { music: +MVOL.toFixed(3), amb: +AVOL.toFixed(3), sfx: +SVOL.toFixed(3) } }), ready: false, muted: false, unlock: unlock, setMuted: setMuted, setPaused: setPaused, play: play, setAmbience: setAmbience, setVolumes: setVolumes, update: update,
     music: () => ({ on: bgm.on, missing: bgm.missing, blocked: bgm.blocked, paused: bgm.el ? bgm.el.paused : null, t: bgm.el ? +bgm.el.currentTime.toFixed(2) : 0, vol: bgm.el ? +bgm.el.volume.toFixed(3) : 0, rs: bgm.el ? bgm.el.readyState : null, ns: bgm.el ? bgm.el.networkState : null, dur: bgm.el ? +(bgm.el.duration || 0).toFixed(2) : 0, err: bgm.el && bgm.el.error ? bgm.el.error.code : 0, src: bgm.el ? bgm.el.currentSrc || bgm.el.src : '' }) };
 
   let ctx = null, sr = 44100;
@@ -21,10 +21,33 @@ const AU = (function () {
   // index.html" path needs, while decodeAudioData/fetch is blocked there.
   const BGM_URL = 'media/happy1.wav', BGM_VOL = 0.42;
   // volumes come from the engine page (src/04-opts.js); 0 means that bus is off
-  const MVOL = Math.max(0, Math.min(1, OPTS.volMusic === undefined ? BGM_VOL : +OPTS.volMusic));
-  const AVOL = Math.max(0, Math.min(1, OPTS.volAmb === undefined ? 1 : +OPTS.volAmb));
-  const SVOL = Math.max(0, Math.min(1, OPTS.volSfx === undefined ? 1 : +OPTS.volSfx));
-  const BED = BGM_VOL > 0 ? Math.min(1, MVOL / BGM_VOL) : 0; // 0.42 = the level the bed always had
+  const c01 = (v) => Math.max(0, Math.min(1, v));
+  let MVOL = c01(OPTS.volMusic === undefined ? BGM_VOL : +OPTS.volMusic);
+  let AVOL = c01(OPTS.volAmb === undefined ? 1 : +OPTS.volAmb);
+  let SVOL = c01(OPTS.volSfx === undefined ? 1 : +OPTS.volSfx);
+  let BED = BGM_VOL > 0 ? Math.min(1, MVOL / BGM_VOL) : 0; // 0.42 = the level the bed always had
+
+  // Live volume change (engine page writes wardefender.opts; the game applies it without a reload).
+  function applyVols() {
+    BED = BGM_VOL > 0 ? Math.min(1, MVOL / BGM_VOL) : 0;
+    if (!ctx) { if (MVOL <= 0) bgmStop(); return; }
+    const now = ctx.currentTime;
+    if (nSfx) nSfx.gain.setTargetAtTime(SVOL, now, .05);
+    if (nAmb) nAmb.gain.setTargetAtTime(0.9 * AVOL, now, .08);
+    if (nMusic) nMusic.gain.setTargetAtTime(0.5 * BED * bedDuck, now, .12);
+    if (bgm.el) bgm.el.volume = c01(Math.min(1, MVOL));
+    if (MVOL <= 0) bgmStop(); else if (!api.muted && wasMusicOn) bgmStart();
+  }
+  function setVolumes(o) {
+    if (!o) return;
+    if (o.volMusic !== undefined) MVOL = c01(+o.volMusic);
+    if (o.volAmb !== undefined) AVOL = c01(+o.volAmb);
+    if (o.volSfx !== undefined) SVOL = c01(+o.volSfx);
+    if (api.muted === false && MVOL > 0) wasMusicOn = true;
+    applyVols();
+    return { music: MVOL, amb: AVOL, sfx: SVOL };
+  }
+  let wasMusicOn = false;
   const bgm = { el: null, on: false, missing: false, blocked: false };
   let bedDuck = 1;
   function bgmMake() {
@@ -38,6 +61,7 @@ const AU = (function () {
   }
   function bgmStart() {
     if (api.muted || !(MVOL > 0)) return;
+    wasMusicOn = true;
     const a = bgmMake(); if (!a || bgm.missing) return;
     bgm.on = true; bgm.blocked = false; a.muted = false;
     const pr = a.play();

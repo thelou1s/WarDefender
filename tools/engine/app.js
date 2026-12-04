@@ -583,7 +583,7 @@
     const json = JSON.stringify(b);
     localStorage.setItem('wardefender.i18n', json);
     localStorage.setItem('wardefender.lang', S.lang);
-    try { localStorage.setItem('wardefender.opts', JSON.stringify(S.opts)); } catch (e) {}
+    pushOpts();
     S.synced = hash(json);
     persist();
 
@@ -771,9 +771,19 @@ open http://127.0.0.1:8787/            # 在这个页面里编辑</pre>
     const note = $('#padRingNote');
     if (note) note.textContent = PAD_RING_NOTE[S.opts.padRing] || '';
   }
+  // Write the option set where a running game tab will pick it up without a reload. Same origin
+  // (both served by serve.py) shares localStorage, so the game's storage listener wakes up.
+  function pushOpts() {
+    try {
+      // __v lets the game drop a stored copy that predates the build it is running
+      localStorage.setItem('wardefender.opts', JSON.stringify(Object.assign({}, S.opts, { __v: DATA.version || '' })));
+      return true;
+    } catch (e) { return false; }
+  }
+
   function setVol(k, v) {
     const val = Math.max(0, Math.min(1, Math.round(+v) / 100));
-    S.opts[k] = val; persist();
+    S.opts[k] = val; persist(); pushOpts();
     const out = $('[data-volval="' + k + '"]'), p = pct(val);
     if (out) { out.textContent = p === 0 ? '关闭' : p + '%'; out.classList.toggle('off', p === 0); }
     document.querySelectorAll('[data-vol="' + k + '"]').forEach((el) => { if (+el.value !== p) el.value = p; });
@@ -783,7 +793,7 @@ open http://127.0.0.1:8787/            # 在这个页面里编辑</pre>
     const val = k === 'zoom' ? +v : v;
     if (S.opts[k] === val) return;
     S.opts[k] = val;
-    persist(); renderOpts();
+    persist(); pushOpts(); renderOpts();
     toast('已把「' + (OPT_LABEL[k] || k) + '」改为「' + (k === 'padRing' ? (val === 'always' ? '始终显示' : '默认') : k === 'follow' ? (val === 'show' ? '显示' : '不显示') : k === 'camFollow' ? (val === 'fixed' ? '固定不跟随' : '跟随战场') : val) + '」', 'ok', '点「应用到游戏」写进游戏，或「测试游戏」立刻看效果');
   }
 
@@ -1004,7 +1014,7 @@ open http://127.0.0.1:8787/            # 在这个页面里编辑</pre>
       const r = e.target;
       if (r && r.matches && r.matches('input[data-vol]')) {
         const p = pct(S.opts[r.dataset.vol]);
-        toast('「' + (VOL_ROWS.find((x) => x[0] === r.dataset.vol) || [0, r.dataset.vol])[1] + '」= ' + (p === 0 ? '关闭' : p + '%'), 'ok', '点「应用到游戏」写进游戏默认值');
+        toast('「' + (VOL_ROWS.find((x) => x[0] === r.dataset.vol) || [0, r.dataset.vol])[1] + '」= ' + (p === 0 ? '关闭' : p + '%'), 'ok', '打开着的游戏页会立刻跟着变；点「应用到游戏」写进源码默认值');
       }
     });
 

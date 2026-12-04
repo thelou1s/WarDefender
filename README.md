@@ -104,8 +104,8 @@ everything else still runs. On GitHub Pages the folder ships with the site.
 
 ## Version
 
-`0.1.10`. **Every change bumps the patch by `+0.0.1`** (see `AGENTS.md`). It lives in one place,
-`src/00-util.js` (`const VERSION = '0.1.10'`); `tools/build.py`
+`0.1.11`. **Every change bumps the patch by `+0.0.1`** (see `AGENTS.md`). It lives in one place,
+`src/00-util.js` (`const VERSION = '0.1.11'`); `tools/build.py`
 stamps it into the loading screen (`V0.1.0` under the beacon line) and `window.__wd.VERSION`
 exposes it to the test harness. Nothing is printed in the HUD.
 
@@ -149,6 +149,12 @@ the engine page below edits them. To change one line quickly, put a bundle in
 localStorage `wardefender.i18n` (the engine page does this) — no rebuild needed.
 
 ## Engine page
+
+Options changed there are pushed to `localStorage['wardefender.opts']` on every drag, stamped with
+the build id (`__v`). A game tab on the same origin applies them live through a `storage` listener —
+no reload — and `应用到游戏` is what bakes them into `src/04-opts.js`. A stored copy written by a
+different build is ignored, so a rebuilt default never loses to a stale tab.
+
 
 `tools/engine/` is a parameter and asset editor for the game. Its first tab is the
 language table: coverage per language, `{n}` placeholder checks, length budgets, an

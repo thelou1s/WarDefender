@@ -18,7 +18,7 @@ function applyCamera() {
   R.focusZ = CAM.dist;
   R.dofD = (BH - _ct.x) * _cd.x - _ct.y * _cd.y + (BH - _ct.z) * _cd.z;
 }
-const CAM_FIXED = OPTS.camFollow === 'fixed';
+let CAM_FIXED = OPTS.camFollow === 'fixed';   // re-read when the engine page flips options
 function updateCamera(dt) {
   const B = G.B; let wx = 0, wz = 0, ws = 7, boss = false;
   if (G.phase === 'play' || G.phase === 'defeat') {
@@ -212,6 +212,21 @@ function localiseShell() {
 
 // Builds (or rebuilds) the full-screen explanation. Used when the game cannot start and
 // when the GPU takes the context away mid-run — both need the same "here is what to do".
+// Engine page edits (same origin) land in localStorage; apply them to a running tab live,
+// so moving a volume slider does not need a reload.
+try {
+  window.addEventListener('storage', (e) => {
+    if (e.key !== 'wardefender.opts' || !e.newValue) return;
+    let saved = null; try { saved = JSON.parse(e.newValue); } catch (err) { saved = null; }
+    if (!saved) return;
+    for (const k in OPTS) if (saved[k] !== undefined) OPTS[k] = saved[k];
+    AU.setVolumes(OPTS);
+    CAM.zBase = OPTS.zoom; CAM.zoom = OPTS.zoom;
+    CAM_FIXED = OPTS.camFollow === 'fixed';
+    if (CAM_FIXED) CAM.man = false;
+  });
+} catch (e) { }
+
 function showFailure() {
   let ld = document.getElementById('load');
   if (!ld) { ld = document.createElement('div'); ld.id = 'load'; document.body.appendChild(ld); }

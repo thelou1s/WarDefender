@@ -16,7 +16,9 @@ const OPTS = (() => {
   const o = Object.assign({}, OPTS_DEFAULTS);
   try {
     const saved = JSON.parse(localStorage.getItem('wardefender.opts') || '{}');
-    if (saved && typeof saved === 'object') for (const k in o) if (saved[k] !== undefined) o[k] = saved[k];
+    // Only a copy written by this very build counts. Anything else (older build, half-written
+    // object) is ignored so a rebuilt default is not silently overridden by a stale tab.
+    if (saved && typeof saved === 'object' && saved.__v === VERSION) for (const k in o) if (saved[k] !== undefined) o[k] = saved[k];
   } catch (e) { }
   // padRing: 'always' — default: every build spot keeps its inner ring (towers included), so the
   //                     things you can click are always visible

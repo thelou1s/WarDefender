@@ -23,7 +23,8 @@ PORT=9000 python3 tools/engine/serve.py
 | `camFollow` | 分段按钮 | `follow` / `fixed`（镜头本身是否漂移） |
 | `volMusic` / `volAmb` / `volSfx` | 滑动条 0–100 | 背景音乐 / 背景音效 / 音效；**0 = 该路关闭**（音乐连 `happy1.wav` 一起停） |
 
-滑动条是即时的：拖动只改 `S.opts` 并写 localStorage，`应用` 才落到源码。
+滑动条是即时的：拖动会立刻写 `localStorage['wardefender.opts']`（带 `__v` 版本戳），同一 origin 下
+打开着的 `/game` 标签通过 `storage` 事件**实时**改变音量/圆圈/镜头；`应用` 才把数值固化进源码。
 
 ## 资源页里那个开关
 

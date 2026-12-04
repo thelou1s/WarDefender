@@ -1,4 +1,4 @@
-const VERSION = '0.1.10';
+const VERSION = '0.1.11';
 const PI = Math.PI, TAU = Math.PI * 2, HPI = Math.PI / 2;
 const clamp = (x, a, b) => x < a ? a : (x > b ? b : x);
 const sat = x => x < 0 ? 0 : (x > 1 ? 1 : x);
