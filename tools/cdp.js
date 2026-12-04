@@ -2,7 +2,7 @@ const { spawn } = require('child_process'); const fs = require('fs'); const path
 const SP = __dirname; const ROOT = path.dirname(__dirname); fs.mkdirSync(path.join(SP, 'shots'), { recursive: true }); const args = process.argv.slice(2); const hash = args.shift(); let size = '1440,900';
 if (/^\d+,\d+$/.test(args[0])) size = args.shift();
 const port = 9300 + Math.floor(Math.random() * 500);
-const prof = path.join(require('os').tmpdir(), 'cinderwatch-chrome-' + port);
+const prof = path.join(require('os').tmpdir(), 'wardefender-chrome-' + port);
 const chrome = spawn(process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--force-device-scale-factor=' + (process.env.DPR || 1), '--window-size=' + size, '--remote-debugging-port=' + port, '--user-data-dir=' + prof, '--autoplay-policy=no-user-gesture-required', '--mute-audio', 'about:blank'], { stdio: 'ignore' });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
@@ -29,6 +29,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     else if (k === 'clickat' || k === 'moveat') { const r = await send('Runtime.evaluate', { expression: v, returnByValue: true }); const [x, y] = String(r.result.result.value).split(',').map(Number); console.log(k, x, y); await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y }); if (k === 'clickat') { await sleep(120); await send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', clickCount: 1 }); await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', clickCount: 1 }); } }
     else if (k === 'tap') { const [x, y, hold] = v.split(',').map(Number); await tap(x, y, hold || 60); }
     else if (k === 'tapat') { const r = await send('Runtime.evaluate', { expression: v, returnByValue: true }); const [x, y] = String(r.result.result.value).split(',').map(Number); console.log(k, x, y); await tap(x, y); }
+    else if (k === 'mdrag') {
+      const [x1, y1, x2, y2] = v.split(',').map(Number);
+      await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: x1, y: y1 });
+      await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: x1, y: y1, button: 'left', buttons: 1, clickCount: 1 });
+      for (let i = 1; i <= 8; i++) { await sleep(18); await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: x1 + (x2 - x1) * i / 8, y: y1 + (y2 - y1) * i / 8, button: 'left', buttons: 1 }); }
+      await sleep(40); await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: x2, y: y2, button: 'left', buttons: 0, clickCount: 1 });
+    }
     else if (k === 'drag') { const [x1, y1, x2, y2] = v.split(',').map(Number); await touch('touchStart', [[x1, y1]]); for (let i = 1; i <= 8; i++) { await sleep(16); await touch('touchMove', [[x1 + (x2 - x1) * i / 8, y1 + (y2 - y1) * i / 8]]); } await touch('touchEnd', []); }
     else if (k === 'pinch') { const [cx, cy, d0, d1] = v.split(',').map(Number); await touch('touchStart', [[cx - d0, cy], [cx + d0, cy]]); for (let i = 1; i <= 8; i++) { await sleep(16); const d = d0 + (d1 - d0) * i / 8; await touch('touchMove', [[cx - d, cy], [cx + d, cy]]); } await touch('touchEnd', []); }
     else if (k === 'safe') { const [top, left, bottom, right] = v.split(',').map(Number); const r = await send('Emulation.setSafeAreaInsetsOverride', { insets: { top, left, bottom, right } }); if (r.error) console.log('safe: ' + r.error.message); }

@@ -1,4 +1,4 @@
-# Cinderwatch
+# WarDefender
 
 A self-playing 3D isometric tower defense in a single HTML file.
 
@@ -104,17 +104,45 @@ This joins `src/*.js` into `index.html` and inlines three.js from `vendor/`.
 | `src/40-fx.js`, `41-weather.js` | Lights, particles, lightning, decals, snow, ash, dust and fireflies |
 | `src/50-rig.js`, `51-bestiary.js` | Characters built from instanced parts, debris, the models of the later monsters |
 | `src/60-towers.js`, `61-monsters.js`, `62-game.js` | Towers, monsters and the crowd, waves and the AI commander |
-| `src/70-pixelfont.js`, `72-ui.js` | Pixel font, HUD, menus, input |
+| `src/70-pixelfont.js`, `72-ui.js` | Pixel font (with a system-font fallback for non-Latin text), HUD, menus, input |
+| `src/03-strings.js`, `05-i18n.js` | Shipped UI strings and the tiny `T()` lookup layer |
 | `src/80-audio.js` | Synthesized sound |
 | `src/90-main.js` | Camera and main loop |
 | `tools/` | Build script and test tools |
+
+## Language
+
+All interface text goes through `T('key', { n: 3 })` and lives in `src/03-strings.js`
+(`window.WD_STRINGS`). `src/05-i18n.js` picks the language — `?lang=`, then
+localStorage `wardefender.lang`, then the browser — and falls back to English for any
+missing key. The pixel font only covers ASCII, so unknown glyphs are drawn with a
+system font; that is what makes Chinese and Japanese readable without a second atlas.
+
+`python3 tools/engine/catalog.py` regenerates the bundled strings from the catalogue, and
+the engine page below edits them. To change one line quickly, put a bundle in
+localStorage `wardefender.i18n` (the engine page does this) — no rebuild needed.
+
+## Engine page
+
+`tools/engine/` is a parameter and asset editor for the game. Its first tab is the
+language table: coverage per language, `{n}` placeholder checks, length budgets, an
+in-game preview, JSON import/export, a **play the game** button (`⌘G`) that opens the game
+with the draft active, and a one-click "apply to game" that writes `src/03-strings.js` and
+rebuilds `index.html`.
+
+```bash
+python3 tools/engine/serve.py      # then open http://127.0.0.1:8787/
+```
+
+See [tools/engine/README.md](tools/engine/README.md) for the data flow and the roadmap for
+the numbers, assets, audio and runtime tabs.
 
 ## Development tools
 
 Both tools drive headless Chrome and need Node 22 or newer. Set `CHROME` if Chrome is not in the default macOS location, and `FFMPEG` if `ffmpeg` is not on your path.
 
 ```bash
-node tools/cdp.js "seed=4&ff=30" wait:2000 shot:battle eval:"__cw.G.lives"
+node tools/cdp.js "seed=4&ff=30" wait:2000 shot:battle eval:"__wd.G.lives"
 ```
 
 `cdp.js` runs the game in real time and accepts `wait`, `shot`, `eval`, `click`, `move` and `key` steps. Screenshots go to `tools/shots/`. With `MOBILE=1` (and `DPR=3` for a phone's pixel density) it emulates a touch screen of the given size and also accepts `tap`, `drag`, `pinch`, `rotate` and `safe` steps:
@@ -142,6 +170,7 @@ URL flags, for example `index.html#seed=4&fps=1`:
 | `nodof=1` | Turn off the tilt-shift blur |
 | `noscale=1` | Turn off automatic resolution scaling |
 | `noopt=1` | Refresh every shadow map every frame and blur every pixel, for comparing speed |
+| `lang=CODE` | Force a UI language (`en`, `zh-Hans`, `ja`, …) |
 | `manual=1` | Do not start the loop (used by `record.js`) |
 
 ## License

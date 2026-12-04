@@ -127,15 +127,79 @@ const PX = (() => {
   for (const ch in SRC) glyphs.set(ch, parse(SRC[ch]));
   const UNKNOWN = parse(UNKNOWN_SRC);
 
+  // ---- system-font fallback -------------------------------------------------
+  // The bitmap face only covers ASCII. Anything else (Chinese, Japanese, Cyrillic,
+  // emoji, ...) is drawn by the browser font so translated strings still render.
+  const DIRS = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
+  let mctx = null;
+  const sysW = new Map();
+  const sysFont = px => '600 ' + px + 'px "PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Source Han Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif';
+  function measurer() {
+    if (!mctx) { const cv = document.createElement('canvas'); cv.width = cv.height = 8; mctx = cv.getContext('2d'); }
+    return mctx;
+  }
+  function glyphW(ch) { const g = glyphs.get(ch); return g ? g.w + GAP : charW(ch) + GAP; }
+  function charW(ch) {
+    if (glyphs.has(ch)) return glyphs.get(ch).w;
+    let w = sysW.get(ch);
+    if (w === undefined) { const c = measurer(); c.font = sysFont(LINE); w = Math.max(4, Math.round(c.measureText(ch).width * 2) / 2); sysW.set(ch, w); }
+    return w;
+  }
+  const isBitmap = ch => glyphs.has(ch);
+  function advance(str) { let w = 0; for (const ch of str) w += glyphW(ch); return w; }
   function measure(str) {
     str = String(str);
-    let w = 0, n = 0;
-    for (const ch of str) { w += (glyphs.get(ch) || UNKNOWN).w + GAP; n++; }
-    return n ? w - GAP : 0;
+    let n = 0;
+    for (const ch of str) n += glyphW(ch);
+    return n ? n - GAP : 0;
+  }
+  function wrap(str, maxW, s) {
+    const out = [];
+    for (const para of String(str).split('\n')) {
+      const words = para.split(' ');
+      let cur = '';
+      const push = () => { if (cur) out.push(cur); cur = ''; };
+      for (const wd of words) {
+        const t = cur ? cur + ' ' + wd : wd;
+        if (cur && measure(t) * (s || 1) > maxW) { push(); cur = wd; } else cur = t;
+      }
+      push();
+    }
+    return out;
+  }
+  function segs(str) {
+    const out = []; let cur = '', kind = '';
+    for (const ch of str) { const k = isBitmap(ch) ? 'b' : 's'; if (k !== kind) { if (cur) out.push({ k: kind, t: cur }); cur = ''; kind = k; } cur += ch; }
+    if (cur) out.push({ k: kind, t: cur });
+    return out;
+  }
+  const SYSCACHE = new Map();
+  function runSys(str, color, shadow, outline, s) {
+    const key = 'y\u0001' + s + '\u0001' + str + '\u0001' + color + '\u0001' + shadow + '\u0001' + outline;
+    const hit = SYSCACHE.get(key);
+    if (hit) { SYSCACHE.delete(key); SYSCACHE.set(key, hit); return hit; }
+    const px = Math.max(8, Math.round(LINE * s));
+    const o = outline ? Math.max(1, Math.round(s * .5)) : 0, sh = shadow ? Math.max(1, Math.round(s * .5)) : 0;
+    const pad = o + sh;
+    const w = Math.round(advance(str) * s) - Math.round(GAP * s);
+    const cv = document.createElement('canvas');
+    cv.width = Math.max(1, w + pad * 2);
+    cv.height = Math.ceil(px * 1.3) + pad * 2;
+    const c = cv.getContext('2d');
+    c.font = sysFont(px); c.textAlign = 'left'; c.textBaseline = 'top';
+    const paint = (dx, dy, col) => {
+      c.fillStyle = col; let x = pad + dx;
+      for (const ch of str) { c.fillText(ch, x, pad + dy); x += Math.round(glyphW(ch) * s); }
+    };
+    if (shadow) for (const d of DIRS) paint(d[0] * sh, d[1] * sh, shadow);
+    if (outline) for (const d of DIRS) paint(d[0] * o, d[1] * o, outline);
+    paint(0, 0, color);
+    SYSCACHE.set(key, { cv, w, pad });
+    if (SYSCACHE.size > CACHE_MAX) SYSCACHE.delete(SYSCACHE.keys().next().value);
+    return { cv, w, pad };
   }
 
   const cache = new Map();
-  const DIRS = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
 
   function remember(key, entry) {
     cache.set(key, entry);
@@ -183,9 +247,8 @@ const PX = (() => {
     str = String(str);
     if (!str.length) return 0;
     s = Math.max(1, Math.round(s || 1));
-    const op = opts || NOOPT;
-    const e = run(str, color || '#ffffff', op.shadow || '', op.outline || '');
-    const wpx = e.w * s;
+    const op = opts || NOOPT, col = color || '#ffffff';
+    const wpx = measure(str) * s;
     let dx = x;
     if (op.align === 'c') dx = x - wpx / 2; else if (op.align === 'r') dx = x - wpx;
     dx = Math.round(dx); const dy = Math.round(y);
@@ -194,7 +257,18 @@ const PX = (() => {
     if (ctx.imageSmoothingEnabled) ctx.imageSmoothingEnabled = false;
     const ga = ctx.globalAlpha;
     if (a < 1) ctx.globalAlpha = ga * a;
-    ctx.drawImage(e.cv, dx - e.o * s, dy - e.o * s, e.cv.width * s, e.cv.height * s);
+    let cx = dx;
+    for (const part of segs(str)) {
+      if (part.k === 'b') {
+        const e = run(part.t, col, op.shadow || '', op.outline || '');
+        ctx.drawImage(e.cv, cx - e.o * s, dy - e.o * s, e.cv.width * s, e.cv.height * s);
+        cx += Math.round(advance(part.t) * s);
+      } else {
+        const e = runSys(part.t, col, op.shadow || '', op.outline || '', s);
+        ctx.drawImage(e.cv, cx - e.pad, dy - Math.round(e.pad * .6), e.cv.width, e.cv.height);
+        cx += Math.round(advance(part.t) * s);
+      }
+    }
     if (a < 1) ctx.globalAlpha = ga;
     return wpx;
   }
@@ -449,5 +523,5 @@ const PX = (() => {
     return m ? [m[0], m[1]] : [0, 0];
   }
 
-  return { LINE, CAP, measure, text, icon, iconSize, icons: Object.keys(ICONS), palette: PAL };
+  return { LINE, CAP, measure, text, wrap, icon, iconSize, icons: Object.keys(ICONS), palette: PAL, needsFallback: str => { for (const ch of String(str)) if (!glyphs.has(ch)) return true; return false; } };
 })();
