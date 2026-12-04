@@ -682,7 +682,7 @@ open http://127.0.0.1:8787/            # 在这个页面里编辑</pre>
 
   const PAD_RING_NOTE = {
     auto: '悬停 / 选中塔位时才出现（原版行为）',
-    always: '每个空塔位都常亮一圈，方便一眼看出能建哪儿',
+    always: '每个塔位都常亮一圈（含已建好的塔），一眼看出哪些是我方可交互的',
   };
   function renderOpts() {
     const seg = $('#padRingSeg');

@@ -4708,24 +4708,26 @@ const UI = (() => {
     const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6, side: THREE.DoubleSide }));
     m.frustumCulled = false; m.visible = false; m.renderOrder = 6; m.seg = seg; R.scene.add(m); return m;
   }
-  // Inner ring on every free build spot (engine option: padRing = 'always'). One mesh per
-  // spot, refreshed only when the board or the occupancy changes; the outer range ring is
-  // untouched and still belongs to hover/selection.
+  // Inner ring = "this thing is ours and clickable", so it belongs on every build spot,
+  // tower or no tower (engine option: padRing = 'always'). A built tower hides the 1.5 ring
+  // under its base, so occupied spots use a slightly wider one and the ring reads as a
+  // target around the tower. One mesh per spot; rebuilt only when the board changes.
+  const PAD_RING_FREE = 1.5, PAD_RING_BUILT = 1.95;
   function syncPadRings() {
     if (!U.padRings) U.padRings = [];
     const on = OPTS.padRing === 'always' && G.B && G.phase === 'play';
-    const free = on ? G.B.pads.filter(q => !q.tower) : [];
+    const spots = on ? G.B.pads : [];
     const pulse = .5 + .5 * Math.sin(G.t * 3);
-    for (let i = 0; i < free.length; i++) {
-      const q = free[i];
+    for (let i = 0; i < spots.length; i++) {
+      const q = spots[i], r = q.tower ? PAD_RING_BUILT : PAD_RING_FREE;
       let e = U.padRings[i];
       if (!e) { e = U.padRings[i] = { mesh: mk(40, new THREE.Color(2.2, 1.7, .9)), key: '' }; }
-      const key = q.x.toFixed(2) + ',' + q.z.toFixed(2);
-      if (e.key !== key) { setRing(e.mesh, q.x, q.z, 1.5, .1); e.key = key; }
+      const key = q.x.toFixed(2) + ',' + q.z.toFixed(2) + ',' + r;
+      if (e.key !== key) { setRing(e.mesh, q.x, q.z, r, .1); e.key = key; }
       e.mesh.visible = true;
-      e.mesh.material.opacity = .14 + .07 * pulse;
+      e.mesh.material.opacity = (q.tower ? .16 : .14) + .07 * pulse;
     }
-    for (let i = free.length; i < U.padRings.length; i++) U.padRings[i].mesh.visible = false;
+    for (let i = spots.length; i < U.padRings.length; i++) U.padRings[i].mesh.visible = false;
   }
   function initUI() {
     const cv = document.getElementById('hud'); U.ctx = cv.getContext('2d'); U.ctx.imageSmoothingEnabled = false;
