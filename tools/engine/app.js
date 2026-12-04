@@ -186,6 +186,7 @@
     if (id === 'assets') { renderAssets(); renderOpts(); }
     if (id === 'audio') renderAudio();
     if (id === 'runtime') renderRuntime();
+    wrapSheets($('.pane'));
   }
 
   /* ------------------------------------------------------------- lang list */
@@ -260,8 +261,8 @@
         `<td class="c-len"><div class="len ${d.long ? 'bad' : d.w > (k.max || 99) * 0.8 ? 'warn' : ''}">` +
         `<span class="track"><i style="width:${Math.min(100, (d.w / (k.max || 40)) * 100)}%"></i></span>${d.w}</div></td>`;
       tr.onclick = (e) => {
-        if (e.target.tagName === 'INPUT') { selectKey(k.k, false); return; }
-        selectKey(k.k, false);
+        if (e.target.tagName === 'INPUT') { selectKey(k.k, false, true); return; }
+        selectKey(k.k, false, true);
       };
       tr.ondblclick = () => focusRowEditor(k.k);
       frag.appendChild(tr);
@@ -313,8 +314,9 @@
   }
 
   /* --------------------------------------------------------------- inspector */
-  function selectKey(id, focus) {
+  function selectKey(id, focus, fromUser) {
     S.sel = id;
+    if (fromUser && typeof isMob === 'function' && isMob()) setMobPane('insp');   // phone: jump to the editor pane
     $$('#keyRows tr').forEach((tr) => tr.classList.toggle('on', tr.dataset.key === id));
     renderInspector();
     if (focus) focusRowEditor(id);
@@ -737,6 +739,26 @@ open http://127.0.0.1:8787/            # 在这个页面里编辑</pre>
       <td class="dim">${esc(note)}</td>
     </tr>`;
   }
+  // Wide tables scroll sideways on a phone instead of being squeezed to nothing.
+  function wrapSheets(root) {
+    (root || document).querySelectorAll('table.sheet').forEach((t) => {
+      if (t.parentElement && t.parentElement.classList.contains('tw')) return;
+      const d = document.createElement('div'); d.className = 'tw';
+      t.parentNode.insertBefore(d, t); d.appendChild(t);
+    });
+  }
+
+  // Mobile: one pane of the language page at a time (语言 / 键表 / 检查器).
+  const MOB = window.matchMedia('(max-width: 860px)');
+  function setMobPane(which) {
+    const g = $('#langGrid'); if (!g) return;
+    g.dataset.mob = which;
+    $$('#langGrid .mobsw, .mobsw').length; // no-op; keep selectors simple
+    document.querySelectorAll('.mobsw-btn').forEach((b) => b.classList.toggle('on', b.dataset.mob === which));
+  }
+  function mobPane() { const g = $('#langGrid'); return g ? g.dataset.mob : 'keys'; }
+  function isMob() { return MOB.matches; }
+
   function renderNumsOpts() {
     const host = $('#numsOpts'); if (!host) return;
     const steps = ZOOM_STEPS(), mid = steps[Math.min(steps.length - 1, Math.floor((steps.length - 1) / 2))];
@@ -773,6 +795,7 @@ open http://127.0.0.1:8787/            # 在这个页面里编辑</pre>
         ${optStatusHTML()}
       </div>`;
     renderOptButtons();
+    wrapSheets($('#numsOpts'));   // keep the option cards scrollable on a phone after every re-render
   }
   function renderOptButtons() {
     $$('.seg-btn[data-opt]').forEach((b) => {
@@ -786,7 +809,7 @@ open http://127.0.0.1:8787/            # 在这个页面里编辑</pre>
     always: '默认。每个塔位都常亮一圈（含已建好的塔），一眼看出哪些是我方可交互的',
   };
   function renderOpts() {
-    renderNumsOpts(); renderOptButtons();
+    renderNumsOpts(); renderOptButtons(); wrapSheets($('#numsOpts'));
     const seg = $('#padRingSeg');
     if (!seg) return;
     $$('.seg-btn', seg).forEach((b) => b.classList.toggle('on', b.dataset.v === S.opts.padRing));
@@ -1026,6 +1049,14 @@ open http://127.0.0.1:8787/            # 在这个页面里编辑</pre>
       const b = e.target.closest && e.target.closest('.seg-btn[data-opt]');
       if (b) { setOpt(b.dataset.opt, b.dataset.v); return; }
     });
+
+    // mobile panes: 语言 / 键表 / 检查器
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest && e.target.closest('.mobsw-btn');
+      if (b) { setMobPane(b.dataset.mob); return; }
+    });
+    setMobPane(isMob() ? 'keys' : 'keys');
+    MOB.addEventListener('change', () => { if (!isMob()) { const g = $('#langGrid'); if (g) g.removeAttribute('data-mob'); } else setMobPane(mobPane()); });
 
     // volume sliders: live on drag, no re-render so the thumb keeps its grab
     document.addEventListener('input', (e) => {

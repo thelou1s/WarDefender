@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>WarDefender · Engine</title>
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <link rel="stylesheet" href="engine.css">
 </head>
@@ -33,7 +33,12 @@
   <main class="pane">
     <!-- ============================================================ 语言 -->
     <section class="tab" data-tab="lang">
-      <div class="lang-grid">
+      <div class="mobsw" role="tablist" aria-label="语言页分区">
+        <button type="button" class="mobsw-btn" data-mob="langs">语言</button>
+        <button type="button" class="mobsw-btn" data-mob="keys">键表</button>
+        <button type="button" class="mobsw-btn" data-mob="insp">检查器</button>
+      </div>
+      <div class="lang-grid" id="langGrid" data-mob="keys">
 
         <aside class="col langs">
           <div class="col-head"><span>语言</span><span class="head-btns"><button class="btn tiny ghost" id="btnImportLang" title="把一份译文 JSON 并入当前语言">导入</button><button class="btn tiny ghost" id="btnAddLang">+ 新建</button></span></div>
