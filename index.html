@@ -101,11 +101,15 @@ function mulC(a, k) { return [a[0] * k, a[1] * k, a[2] * k]; }
 function dist2(ax, az, bx, bz) { const dx = ax - bx, dz = az - bz; return dx * dx + dz * dz; }
 function swapRemove(arr, i) { const last = arr.pop(); if (i < arr.length) arr[i] = last; }
 
+// Query string and hash are read in that order, so `?seed=4` works as well as
+// `#seed=4` on a plain URL (the harness and the published site both hand out queries).
 const HASH = (() => {
   const o = {};
-  try {
-    for (const kv of location.hash.replace(/^#/, '').split('&')) { if (!kv) continue; const [k, v] = kv.split('='); o[k] = v === undefined ? '1' : decodeURIComponent(v); }
-  } catch (e) {}
+  for (const raw of [location.search, location.hash]) {
+    const q = String(raw || '').replace(/^[?#]+/, '');
+    if (!q) continue;
+    try { new URLSearchParams(q).forEach((v, k) => { if (o[k] === undefined) o[k] = v; }); } catch (e) {}
+  }
   return o;
 })();
 
