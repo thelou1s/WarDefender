@@ -1,4 +1,23 @@
 const { spawn } = require('child_process'); const fs = require('fs'); const path = require('path'); const os = require('os');
+// Preflight: a WebGL page needs headroom, and browsers leaked by an aborted run are exactly
+// what eats it. Check both before we allocate anything.
+{
+  const { execFileSync } = require('child_process');
+  try {
+    const ps = +execFileSync('sysctl', ['-n', 'hw.pagesize']).toString().trim() || 16384;
+    const out = execFileSync('vm_stat').toString();
+    const free = (+(out.match(/Pages free:\s+(\d+)/) || [0, 0])[1]) * ps / 1048576;
+    const min = +(process.env.MIN_FREE_MB || 700);
+    if (free && free < min) {
+      console.error('[cdp] only ' + free.toFixed(0) + ' MB free (< ' + min + ' MB). Tidy up (or restart) first;');
+      console.error('[cdp] set MIN_FREE_MB=0 to run anyway.');
+      process.exit(3);
+    }
+  } catch (e) { }
+  if (!process.env.NO_SWEEP) {
+    try { execFileSync('pkill', ['-9', '-f', '--user-data-dir=.*wardefender-'], { stdio: 'ignore' }); } catch (e) { }
+  }
+}
 const ROOT = path.dirname(__dirname), FFMPEG = process.env.FFMPEG || 'ffmpeg';
 const [mode, seed, arg, out] = process.argv.slice(2); const W = +(process.env.W || 1920), H = +(process.env.H || 1080);
 const port = 9400 + Math.floor(Math.random() * 400), prof = path.join(os.tmpdir(), 'wardefender-rec-' + port);

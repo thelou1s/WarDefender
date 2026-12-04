@@ -6,7 +6,9 @@ const LT = {
 function initLights() {
   const S = R.scene;
   LT.hemi = new THREE.HemisphereLight(0x6d83bd, 0x1c1f2a, 1.15); S.add(LT.hemi);
-  const sm = window.matchMedia && matchMedia('(pointer: coarse)').matches ? .75 : 1;
+  // ?eco=1 halves every shadow map: the four shadow-casting lights (moon 2048², beacon cube
+  // 6×1024², two spots 1024²) are the single biggest GPU allocation in the game.
+  const sm = HASH.eco ? .5 : window.matchMedia && matchMedia('(pointer: coarse)').matches ? .75 : 1;
   const moon = LT.moon = new THREE.DirectionalLight(0xa9c0f6, 1.55); moon.castShadow = true; moon.shadow.mapSize.set(2048 * sm, 2048 * sm);
   const sc = moon.shadow.camera; sc.left = -31; sc.right = 31; sc.top = 31; sc.bottom = -31; sc.near = 5; sc.far = 130; moon.shadow.bias = -0.0005; moon.shadow.normalBias = 0.06;
   S.add(moon); S.add(moon.target);

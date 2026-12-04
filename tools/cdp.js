@@ -1,4 +1,23 @@
 const { spawn } = require('child_process'); const fs = require('fs'); const path = require('path');
+// Preflight: a WebGL page needs headroom, and browsers leaked by an aborted run are exactly
+// what eats it. Check both before we allocate anything.
+{
+  const { execFileSync } = require('child_process');
+  try {
+    const ps = +execFileSync('sysctl', ['-n', 'hw.pagesize']).toString().trim() || 16384;
+    const out = execFileSync('vm_stat').toString();
+    const free = (+(out.match(/Pages free:\s+(\d+)/) || [0, 0])[1]) * ps / 1048576;
+    const min = +(process.env.MIN_FREE_MB || 700);
+    if (free && free < min) {
+      console.error('[cdp] only ' + free.toFixed(0) + ' MB free (< ' + min + ' MB). Tidy up (or restart) first;');
+      console.error('[cdp] set MIN_FREE_MB=0 to run anyway.');
+      process.exit(3);
+    }
+  } catch (e) { }
+  if (!process.env.NO_SWEEP) {
+    try { execFileSync('pkill', ['-9', '-f', '--user-data-dir=.*wardefender-'], { stdio: 'ignore' }); } catch (e) { }
+  }
+}
 const SP = __dirname; const ROOT = path.dirname(__dirname); fs.mkdirSync(path.join(SP, 'shots'), { recursive: true }); const args = process.argv.slice(2); const hash = args.shift(); let size = '1440,900';
 if (/^\d+,\d+$/.test(args[0])) size = args.shift();
 const port = 9300 + Math.floor(Math.random() * 500);
@@ -45,6 +64,24 @@ try {
   for (const op of args) {
     const k = op.slice(0, op.indexOf(':')), v = op.slice(op.indexOf(':') + 1);
     if (k === 'wait') await sleep(+v);
+    else if (k === 'prof') { // CPU profile for v ms, self-time ranking by function
+      await send('Profiler.enable'); await send('Profiler.setSamplingInterval', { interval: 200 }); await send('Profiler.start');
+      await sleep(+v || 4000);
+      const r = await send('Profiler.stop'); const p = r.result.profile;
+      const byId = new Map(p.nodes.map(n => [n.id, n])); const self = new Map();
+      const dt = p.timeDeltas || []; const counts = new Map();
+      p.samples.forEach((id, i) => counts.set(id, (counts.get(id) || 0) + (dt[i] || 0)));
+      for (const [id, us] of counts) {
+        const n = byId.get(id); if (!n) continue; const f = n.callFrame;
+        const key = (f.functionName || '(anon)') + '  ' + (f.url ? f.url.split('/').pop() : '') + ':' + (f.lineNumber + 1);
+        self.set(key, (self.get(key) || 0) + us);
+      }
+      const total = [...self.values()].reduce((a, b) => a + b, 0) || 1;
+      const rows = [...self.entries()].sort((a, b) => b[1] - a[1]).slice(0, 25);
+      console.log('profile ' + (total / 1000).toFixed(0) + 'ms total');
+      for (const [k2, us] of rows) console.log('  ' + (100 * us / total).toFixed(1).padStart(5) + '%  ' + (us / 1000).toFixed(0).padStart(5) + 'ms  ' + k2);
+      fs.writeFileSync(path.join(SP, 'shots', 'profile-' + Date.now() + '.json'), JSON.stringify(p));
+    }
     else if (k === 'shot') { const r = await send('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(path.join(SP, 'shots', v + '.png'), Buffer.from(r.result.data, 'base64')); console.log('shot', v); }
     else if (k === 'eval') { const r = await send('Runtime.evaluate', { expression: v, returnByValue: true, awaitPromise: true }); console.log('eval>', JSON.stringify(r.result.result.value !== undefined ? r.result.result.value : (r.result.exceptionDetails ? r.result.exceptionDetails.exception.description : r.result.result.description)).slice(0, 1500)); }
     else if (k === 'click' || k === 'move') { const [x, y] = v.split(',').map(Number); await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y }); if (k === 'click') { await sleep(60); await send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', clickCount: 1 }); await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', clickCount: 1 }); } }

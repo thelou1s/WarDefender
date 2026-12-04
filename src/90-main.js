@@ -123,9 +123,13 @@ function step(rdt) {
 }
 
 let _last = 0, _acc = 0, _frames = 0, _slow = 0, _fast = 0, _hold = 0, _back = 12;
+// Set false when the GPU takes the context away: the loop must stop instead of
+// hammering a dead context every frame.
+let _alive = true;
 function frame(now) {
+  if (!_alive) return;
   requestAnimationFrame(frame);
-  if (now - _last < 10.5) return;
+  if (now - _last < (HASH.eco ? 16.2 : 10.5)) return;
   const raw = (now - _last) / 1000, rdt = Math.min(.05, Math.max(.001, raw)); _last = now; R.frameDt = rdt;
   if (G.paused) { updateCamera(rdt); UI.update(rdt); } else for (let i = 0; i < G.speed; i++) step(rdt);
   R.fade = Math.min(1, R.fade + rdt * 1.6);
@@ -166,7 +170,14 @@ function boot() {
   window.addEventListener('resize', resizeRenderer);
   window.addEventListener('orientationchange', () => setTimeout(resizeRenderer, 120));
   if (window.visualViewport) window.visualViewport.addEventListener('resize', resizeRenderer);
-  R.canvas.addEventListener('webglcontextlost', e => e.preventDefault());
+  R.canvas.addEventListener('webglcontextlost', e => {
+    e.preventDefault();
+    if (!_alive) return;
+    _alive = false;
+    try { AU.setPaused(true); } catch (e2) { }
+    try { UI.dropTouches(); } catch (e2) { }
+    showFailure();
+  });
   R.canvas.addEventListener('webglcontextrestored', () => location.reload());
   document.addEventListener('visibilitychange', () => { AU.setPaused(document.hidden); UI.dropTouches(); if (!document.hidden) { _last = performance.now(); UI.keepAwake(); } });
   window.addEventListener('blur', () => UI.dropTouches());
@@ -189,23 +200,29 @@ function localiseShell() {
   } catch (e) {}
 }
 
+// Builds (or rebuilds) the full-screen explanation. Used when the game cannot start and
+// when the GPU takes the context away mid-run — both need the same "here is what to do".
+function showFailure() {
+  let ld = document.getElementById('load');
+  if (!ld) { ld = document.createElement('div'); ld.id = 'load'; document.body.appendChild(ld); }
+  let ok = false;
+  try { ok = !!document.createElement('canvas').getContext('webgl2'); } catch (e2) { ok = false; }
+  const ua = (navigator.userAgent.match(/(Chrome|Firefox|Safari|Edg)\/[\d.]+/) || [navigator.platform || '?'])[0];
+  ld.className = 'fail';
+  ld.innerHTML = '<b>' + T('shell.error') + '</b><br><small>' + T('shell.errorHint') + '</small>'
+    + '<ol class="fix">' + [T('shell.fix1'), T('shell.fix2'), T('shell.fix3')].map(l => '<li>' + l + '</li>').join('') + '</ol>'
+    + '<button id="retry">' + T('shell.retry') + '</button>'
+    + '<small class="why">' + T('shell.diag', { ok: ok ? 'yes' : 'no', ua: ua }) + '</small>';
+  const b = document.getElementById('retry');
+  if (b) b.onclick = () => location.reload();
+  return ld;
+}
+
 function start() {
   try { boot(); }
   catch (e) {
     // Say what actually failed and what to do about it, rather than a bare "no WebGL".
-    const ld = document.getElementById('load');
-    if (ld) {
-      let ok = false;
-      try { ok = !!document.createElement('canvas').getContext('webgl2'); } catch (e2) { ok = false; }
-      const ua = (navigator.userAgent.match(/(Chrome|Firefox|Safari|Edg)\/[\d.]+/) || [navigator.platform || '?'])[0];
-      ld.className = 'fail';
-      ld.innerHTML = '<b>' + T('shell.error') + '</b><br><small>' + T('shell.errorHint') + '</small>'
-        + '<ol class="fix">' + [T('shell.fix1'), T('shell.fix2'), T('shell.fix3')].map(l => '<li>' + l + '</li>').join('') + '</ol>'
-        + '<button id="retry">' + T('shell.retry') + '</button>'
-        + '<small class="why">' + T('shell.diag', { ok: ok ? 'yes' : 'no', ua: ua }) + '</small>';
-      const b = document.getElementById('retry');
-      if (b) b.onclick = () => location.reload();
-    }
+    showFailure();
     throw e;
   }
 }

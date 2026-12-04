@@ -20,7 +20,7 @@ canvas{position:fixed;left:0;top:0;width:100%;height:100%;display:block;touch-ac
 #hud{pointer-events:none}
 #load{position:fixed;left:0;top:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;color:#e8b04a;font:600 20px/1.5 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;pointer-events:none}
 #load small{color:#a79e8a;font-weight:400;font-size:13px;letter-spacing:.02em}
-#load.fail{pointer-events:auto;font-size:17px}
+#load.fail{pointer-events:auto;font-size:17px;background:rgba(2,3,8,.9);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 #load.fail b{color:#e8b04a}
 #load .fix{list-style:none;margin:16px 0 4px;padding:0;max-width:520px;text-align:left;font:400 13px/1.9 ui-monospace,Menlo,monospace;color:#cbbfa6;counter-reset:f}
 #load .fix li{counter-increment:f;padding-left:26px;position:relative}
@@ -2209,7 +2209,9 @@ const LT = {
 function initLights() {
   const S = R.scene;
   LT.hemi = new THREE.HemisphereLight(0x6d83bd, 0x1c1f2a, 1.15); S.add(LT.hemi);
-  const sm = window.matchMedia && matchMedia('(pointer: coarse)').matches ? .75 : 1;
+  // ?eco=1 halves every shadow map: the four shadow-casting lights (moon 2048², beacon cube
+  // 6×1024², two spots 1024²) are the single biggest GPU allocation in the game.
+  const sm = HASH.eco ? .5 : window.matchMedia && matchMedia('(pointer: coarse)').matches ? .75 : 1;
   const moon = LT.moon = new THREE.DirectionalLight(0xa9c0f6, 1.55); moon.castShadow = true; moon.shadow.mapSize.set(2048 * sm, 2048 * sm);
   const sc = moon.shadow.camera; sc.left = -31; sc.right = 31; sc.top = 31; sc.bottom = -31; sc.near = 5; sc.far = 130; moon.shadow.bias = -0.0005; moon.shadow.normalBias = 0.06;
   S.add(moon); S.add(moon.target);
@@ -5805,9 +5807,13 @@ function step(rdt) {
 }
 
 let _last = 0, _acc = 0, _frames = 0, _slow = 0, _fast = 0, _hold = 0, _back = 12;
+// Set false when the GPU takes the context away: the loop must stop instead of
+// hammering a dead context every frame.
+let _alive = true;
 function frame(now) {
+  if (!_alive) return;
   requestAnimationFrame(frame);
-  if (now - _last < 10.5) return;
+  if (now - _last < (HASH.eco ? 16.2 : 10.5)) return;
   const raw = (now - _last) / 1000, rdt = Math.min(.05, Math.max(.001, raw)); _last = now; R.frameDt = rdt;
   if (G.paused) { updateCamera(rdt); UI.update(rdt); } else for (let i = 0; i < G.speed; i++) step(rdt);
   R.fade = Math.min(1, R.fade + rdt * 1.6);
@@ -5848,7 +5854,14 @@ function boot() {
   window.addEventListener('resize', resizeRenderer);
   window.addEventListener('orientationchange', () => setTimeout(resizeRenderer, 120));
   if (window.visualViewport) window.visualViewport.addEventListener('resize', resizeRenderer);
-  R.canvas.addEventListener('webglcontextlost', e => e.preventDefault());
+  R.canvas.addEventListener('webglcontextlost', e => {
+    e.preventDefault();
+    if (!_alive) return;
+    _alive = false;
+    try { AU.setPaused(true); } catch (e2) { }
+    try { UI.dropTouches(); } catch (e2) { }
+    showFailure();
+  });
   R.canvas.addEventListener('webglcontextrestored', () => location.reload());
   document.addEventListener('visibilitychange', () => { AU.setPaused(document.hidden); UI.dropTouches(); if (!document.hidden) { _last = performance.now(); UI.keepAwake(); } });
   window.addEventListener('blur', () => UI.dropTouches());
@@ -5871,23 +5884,29 @@ function localiseShell() {
   } catch (e) {}
 }
 
+// Builds (or rebuilds) the full-screen explanation. Used when the game cannot start and
+// when the GPU takes the context away mid-run — both need the same "here is what to do".
+function showFailure() {
+  let ld = document.getElementById('load');
+  if (!ld) { ld = document.createElement('div'); ld.id = 'load'; document.body.appendChild(ld); }
+  let ok = false;
+  try { ok = !!document.createElement('canvas').getContext('webgl2'); } catch (e2) { ok = false; }
+  const ua = (navigator.userAgent.match(/(Chrome|Firefox|Safari|Edg)\/[\d.]+/) || [navigator.platform || '?'])[0];
+  ld.className = 'fail';
+  ld.innerHTML = '<b>' + T('shell.error') + '</b><br><small>' + T('shell.errorHint') + '</small>'
+    + '<ol class="fix">' + [T('shell.fix1'), T('shell.fix2'), T('shell.fix3')].map(l => '<li>' + l + '</li>').join('') + '</ol>'
+    + '<button id="retry">' + T('shell.retry') + '</button>'
+    + '<small class="why">' + T('shell.diag', { ok: ok ? 'yes' : 'no', ua: ua }) + '</small>';
+  const b = document.getElementById('retry');
+  if (b) b.onclick = () => location.reload();
+  return ld;
+}
+
 function start() {
   try { boot(); }
   catch (e) {
     // Say what actually failed and what to do about it, rather than a bare "no WebGL".
-    const ld = document.getElementById('load');
-    if (ld) {
-      let ok = false;
-      try { ok = !!document.createElement('canvas').getContext('webgl2'); } catch (e2) { ok = false; }
-      const ua = (navigator.userAgent.match(/(Chrome|Firefox|Safari|Edg)\/[\d.]+/) || [navigator.platform || '?'])[0];
-      ld.className = 'fail';
-      ld.innerHTML = '<b>' + T('shell.error') + '</b><br><small>' + T('shell.errorHint') + '</small>'
-        + '<ol class="fix">' + [T('shell.fix1'), T('shell.fix2'), T('shell.fix3')].map(l => '<li>' + l + '</li>').join('') + '</ol>'
-        + '<button id="retry">' + T('shell.retry') + '</button>'
-        + '<small class="why">' + T('shell.diag', { ok: ok ? 'yes' : 'no', ua: ua }) + '</small>';
-      const b = document.getElementById('retry');
-      if (b) b.onclick = () => location.reload();
-    }
+    showFailure();
     throw e;
   }
 }

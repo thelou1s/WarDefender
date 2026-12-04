@@ -151,6 +151,16 @@ python3 tools/engine/serve.py      # then open http://127.0.0.1:8787/
 See [tools/engine/README.md](tools/engine/README.md) for the data flow and the roadmap for
 the numbers, assets, audio and runtime tabs.
 
+## When the GPU takes the context away
+
+Browsers drop a WebGL context when the GPU process dies (out of memory, driver reset, tab
+backgrounded too long). The game used to keep its loop running into the dead context — a
+black screen that still burns CPU. Now:
+
+- `webglcontextlost` stops the loop (`_alive = false`), silences the ambience and shows the
+  same explanation page as a failed boot, with a 重试 button;
+- `webglcontextrestored` reloads the page, which rebuilds everything cleanly.
+
 ## If the page says it needs WebGL 2
 
 That screen is the game's own catch: `new THREE.WebGLRenderer()` threw, and three r170 has
@@ -209,6 +219,7 @@ URL flags, for example `index.html#seed=4&fps=1`:
 | `nodof=1` | Turn off the tilt-shift blur |
 | `noscale=1` | Turn off automatic resolution scaling |
 | `aa=0..1` | Override upscale smoothing (default follows the pixel ratio: 0 on a 1x screen, 1 on a 3x screen) |
+| `eco=1` | 省电/省显存模式：阴影贴图减半（moon 1024²、beacon 512²）、帧率封顶 60 |
 | `noaa=1` | Turn the upscale smoothing off entirely |
 | `noopt=1` | Refresh every shadow map every frame and blur every pixel, for comparing speed |
 | `lang=CODE` | Force a UI language (`en`, `zh-Hans`, `ja`, …) |
