@@ -25,6 +25,11 @@ const biomesSrc = read('29-biome.js');
 const biomesArr = evalLit(block(biomesSrc, 'const BIOMES ='), 'BIOMES');
 const roster = evalLit(block(read('62-game.js'), 'const ROSTER ='), 'ROSTER');
 
+// Runtime options (src/04-opts.js): the zoom ladder and the shipped defaults
+const optsSrc = read('04-opts.js');
+const zoomSteps = evalLit(block(optsSrc, 'const ZOOM_STEPS ='), 'ZOOM_STEPS');
+const optsDefaults = evalLit(block(optsSrc, 'const OPTS_DEFAULTS ='), 'OPTS_DEFAULTS');
+
 // Audio: the DEF table maps a name to [fn, cooldown, ?, capClass, tail, gain]
 const audioSrc = read('80-audio.js');
 const audio = [];
@@ -56,6 +61,8 @@ const data = {
   })),
   roster,
   audio,
+  zoomSteps,
+  optsDefaults,
   economy: {
     startGold: 25, startLives: 20, waveBaseBudget: 34, waveBudgetStep: 25,
     hpPerWave: .13, hpPerLevel: .27, levelPerWaves: 5, pressClear: 1.17, pressWin: .8,

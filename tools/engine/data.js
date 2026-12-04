@@ -1355,6 +1355,18 @@ window.WD_DATA = {
    "gain": 0.5
   }
  ],
+ "zoomSteps": [
+  0.7,
+  0.85,
+  1,
+  1.2,
+  1.45
+ ],
+ "optsDefaults": {
+  "padRing": "auto",
+  "follow": "hide",
+  "zoom": 1
+ },
  "economy": {
   "startGold": 25,
   "startLives": 20,

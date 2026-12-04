@@ -92,6 +92,7 @@
           <span class="badge-soon">下一阶段开放编辑</span>
           <p>塔与怪物的每一档属性、经济曲线、波次预算。数据来自 <code>src/60-towers.js</code>、<code>src/61-monsters.js</code>、<code>src/62-game.js</code>，本页已实时解析，编辑与回写将在下一阶段接入。</p>
         </div>
+        <div id="numsOpts"></div>
         <div id="numbersBody"></div>
       </div>
     </section>
@@ -114,8 +115,8 @@
                 <td class="name">最内圈的圆圈</td>
                 <td>
                   <div class="seg" id="padRingSeg">
-                    <button type="button" class="seg-btn" data-v="auto">默认</button>
-                    <button type="button" class="seg-btn" data-v="always">始终显示</button>
+                    <button type="button" class="seg-btn" data-opt="padRing" data-v="auto">默认</button>
+                    <button type="button" class="seg-btn" data-opt="padRing" data-v="always">始终显示</button>
                   </div>
                 </td>
                 <td class="dim" id="padRingNote"></td>

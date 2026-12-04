@@ -24,7 +24,7 @@
     removed: [],          // language ids hidden by the user
     savedAt: 0,
     synced: null,         // last exported bundle signature
-    opts: { padRing: 'auto' },  // game options the engine can flip (see src/04-opts.js)
+    opts: Object.assign({ padRing: 'auto', follow: 'hide', zoom: 1 }, DATA.optsDefaults || {}), // see src/04-opts.js
   };
 
   const $ = (s, r) => (r || document).querySelector(s);
@@ -182,7 +182,7 @@
     $$('.rail button').forEach((b) => b.classList.toggle('on', b.dataset.tab === id));
     $$('.tab').forEach((s) => { s.hidden = s.dataset.tab !== id; });
     location.hash = id;
-    if (id === 'numbers') renderNumbers();
+    if (id === 'numbers') { renderNumbers(); renderOpts(); }
     if (id === 'assets') { renderAssets(); renderOpts(); }
     if (id === 'audio') renderAudio();
     if (id === 'runtime') renderRuntime();
@@ -680,11 +680,58 @@ open http://127.0.0.1:8787/            # 在这个页面里编辑</pre>
 
   const monName = (id) => { const m = (DATA.monsters || {})[id]; const t = keyById('mon.' + id + '.name'); return (t && t.t[S.lang]) || (m && m.name) || id; };
 
+  const ZOOM_STEPS = () => (DATA.zoomSteps && DATA.zoomSteps.length ? DATA.zoomSteps : [1]);
+  const OPT_LABEL = { padRing: '圆圈', follow: '跟随战场按钮', zoom: '视野档位' };
+  const OPT_NOTE = {
+    hide: '不显示。拖走视角后仍可用 0 / F 键、双击或重新选中塔位回到跟随视角',
+    show: '只要视角被拖离战场，右下角就出现「跟随战场」按钮',
+  };
+  const OPT_LABELS = {
+    follow: { hide: '1 不显示（默认）', show: '2 显示跟随战场' },
+    padRing: { auto: '默认', always: '始终显示' },
+  };
+  function segHTML(key, vals, cur, num) {
+    return vals.map((v) => {
+      const label = (OPT_LABELS[key] || {})[v] || String(v);
+      return `<button type="button" class="seg-btn${String(v) === String(cur) ? ' on' : ''}" data-opt="${key}" data-v="${esc(String(v))}"${num ? ' data-num="1"' : ''}>${esc(label)}</button>`;
+    }).join('');
+  }
+  function renderNumsOpts() {
+    const host = $('#numsOpts'); if (!host) return;
+    const steps = ZOOM_STEPS(), mid = steps[Math.min(steps.length - 1, Math.floor((steps.length - 1) / 2))];
+    host.innerHTML = `
+      <div class="sheet opts-sheet">
+        <table>
+          <caption>界面与相机</caption>
+          <thead><tr><th style="width:26%">项目</th><th style="width:40%">选值</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr>
+              <td class="name">跟随战场<br><span class="dim">a</span></td>
+              <td><div class="seg" id="followSeg">${segHTML('follow', ['hide', 'show'], S.opts.follow)}</div></td>
+              <td class="dim">${esc(OPT_NOTE[S.opts.follow] || '')}</td>
+            </tr>
+            <tr>
+              <td class="name">视野放大缩小<br><span class="dim">b</span></td>
+              <td><div class="seg" id="zoomSeg">${segHTML('zoom', steps, S.opts.zoom, true)}</div></td>
+              <td class="dim">允许的 ${steps.length} 个档位，越大越近；<b>${mid}</b> 是中间档（默认）。+ / − 键、滚轮与底栏按钮都按档位跳。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>`;
+  }
+  function renderOptButtons() {
+    $$('.seg-btn[data-opt]').forEach((b) => {
+      const k = b.dataset.opt;
+      b.classList.toggle('on', b.dataset.num ? +b.dataset.v === +S.opts[k] : b.dataset.v === String(S.opts[k]));
+    });
+  }
+
   const PAD_RING_NOTE = {
     auto: '悬停 / 选中塔位时才出现（原版行为）',
     always: '每个塔位都常亮一圈（含已建好的塔），一眼看出哪些是我方可交互的',
   };
   function renderOpts() {
+    renderNumsOpts(); renderOptButtons();
     const seg = $('#padRingSeg');
     if (!seg) return;
     $$('.seg-btn', seg).forEach((b) => b.classList.toggle('on', b.dataset.v === S.opts.padRing));
@@ -692,10 +739,11 @@ open http://127.0.0.1:8787/            # 在这个页面里编辑</pre>
     if (note) note.textContent = PAD_RING_NOTE[S.opts.padRing] || '';
   }
   function setOpt(k, v) {
-    if (S.opts[k] === v) return;
-    S.opts[k] = v;
+    const val = k === 'zoom' ? +v : v;
+    if (S.opts[k] === val) return;
+    S.opts[k] = val;
     persist(); renderOpts();
-    toast('已改为「' + (v === 'always' ? '始终显示' : '默认') + '」', 'ok', '点「应用到游戏」写进游戏，或「测试游戏」立刻看效果');
+    toast('已把「' + (OPT_LABEL[k] || k) + '」改为「' + (k === 'padRing' ? (val === 'always' ? '始终显示' : '默认') : k === 'follow' ? (val === 'show' ? '显示' : '不显示') : val) + '」', 'ok', '点「应用到游戏」写进游戏，或「测试游戏」立刻看效果');
   }
 
   function renderAssets() {
@@ -898,8 +946,8 @@ open http://127.0.0.1:8787/            # 在这个页面里编辑</pre>
 
     // option switch (assets tab)
     document.addEventListener('click', (e) => {
-      const b = e.target.closest && e.target.closest('#padRingSeg .seg-btn');
-      if (b) { setOpt('padRing', b.dataset.v); return; }
+      const b = e.target.closest && e.target.closest('.seg-btn[data-opt]');
+      if (b) { setOpt(b.dataset.opt, b.dataset.v); return; }
     });
 
     // row input: delegate
@@ -931,7 +979,7 @@ open http://127.0.0.1:8787/            # 在这个页面里编辑</pre>
   window.__eng = {
     S, diag, coverage, setValue, selectKey, bundle, applyToGame, exportModal,
     showTab: (id) => showTab(id), render: () => { renderTable(); renderInspector(); renderStats(); },
-    renderOpts: () => renderOpts(), setOpt: (k, v) => setOpt(k, v),
+    renderOpts: () => renderOpts(), setOpt: (k, v) => setOpt(k, v), zoomSteps: () => ZOOM_STEPS(),
     get val() { return val; },
   };
 
