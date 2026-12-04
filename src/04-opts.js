@@ -10,7 +10,7 @@
 // view; 1 is the framing the camera has always used, so the middle step is the neutral one.
 const ZOOM_STEPS = [.7, .85, 1, 1.2, 1.45];
 
-const OPTS_DEFAULTS = { padRing: 'auto', follow: 'hide', zoom: 1, camFollow: 'follow' }; // @opts-defaults
+const OPTS_DEFAULTS = { padRing: 'auto', follow: 'hide', zoom: 1, camFollow: 'fixed' }; // @opts-defaults
 
 const OPTS = (() => {
   const o = Object.assign({}, OPTS_DEFAULTS);
@@ -24,8 +24,8 @@ const OPTS = (() => {
   // follow: 'hide' — no "follow the fight" button; double-tap / 0 / F still return the camera
   //         'show' — the button appears whenever you have dragged the view away
   if (HASH.follow !== undefined) o.follow = String(HASH.follow) === 'show' ? 'show' : 'hide';
-  // camFollow: 'follow' — the camera drifts towards the fight (how the game has always played)
-  //            'fixed'  — the camera stays where it is; pan/zoom are the only things that move it
+  // camFollow: 'fixed'  — default: the camera holds the middle of the board; pan/zoom move it
+  //            'follow' — the camera drifts towards the fight (how the game used to play)
   if (HASH.camfollow !== undefined) o.camFollow = String(HASH.camfollow) === 'fixed' ? 'fixed' : 'follow';
   // zoom: any value from ZOOM_STEPS (the middle one is the default). Non-ladder values are
   // snapped to the nearest step so the buttons never sit between stops.
