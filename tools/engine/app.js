@@ -870,22 +870,98 @@ open http://127.0.0.1:8787/            # 在这个页面里编辑</pre>
       </div>`;
   }
 
+  // ── 试听：直接用游戏自己的合成器（index.html 里加载的 src/80-audio.js）──────────
+  const AUD = {
+    ok() { return typeof AU !== 'undefined' && typeof AU.play === 'function'; },
+    unlocked() { return this.ok() && AU.ready; },
+    unlock() {
+      if (!this.ok()) return false;
+      if (!AU.ready) AU.unlock();
+      AU.setMuted(false);
+      try { AU.setAmbience({ fire: 0, wind: 0, tension: 0 }); } catch (e) { }   // keep the audition dry
+      this.pump();
+      return AU.ready;
+    },
+    pump() {                                   // AU.update 驱动尾音回收与环境声，试听时也要跑
+      if (this._raf) return;
+      let last = performance.now();
+      const step = (t) => {
+        const dt = Math.min(0.05, (t - last) / 1000); last = t;
+        try { AU.update(dt); } catch (e) { }
+        this._raf = requestAnimationFrame(step);
+      };
+      this._raf = requestAnimationFrame(step);
+    },
+    play(id) {
+      if (!this.unlock()) return false;
+      AU.play(id, 0, 1, 0.5);
+      return true;
+    },
+  };
+  window.__aud = AUD;
+
+  function auditionHTML(id) {
+    return `<button type="button" class="mini-btn" data-snd="${esc(id)}" title="试听 ${esc(id)}">▶</button>`;
+  }
+
+  // one preview element for the music row; created lazily so nothing loads until asked
+  let musicEl = null;
+  function auditionMusic(btn) {
+    const src = '../../media/happy1.mp3';
+    if (!musicEl) {
+      musicEl = new Audio(src);
+      musicEl.loop = false;
+      musicEl.volume = Math.min(1, +((S.opts && S.opts.volMusic) || 1));
+      musicEl.addEventListener('ended', () => { if (btn) btn.classList.remove('on'); });
+      window.__audMusic = musicEl;              // for the harness: pokes the same element the row plays
+    }
+    if (musicEl.paused) {
+      musicEl.volume = Math.min(1, +((S.opts && S.opts.volMusic) || 1));
+      const pr = musicEl.play();
+      if (pr && pr.catch) pr.catch(() => toast('浏览器拦了自动播放：再点一次'));
+      if (btn) btn.classList.add('on');
+    } else {
+      musicEl.pause(); musicEl.currentTime = 0;
+      if (btn) btn.classList.remove('on');
+    }
+  }
+
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('[data-snd]');
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    const id = b.dataset.snd;
+    if (AUD.play(id)) {
+      b.classList.add('on');
+      setTimeout(() => b.classList.remove('on'), 220);
+    } else {
+      toast('音频没解锁：先点一次页面再试');
+    }
+  });
+
   function renderAudio() {
     const A = DATA.audio || [];
+    const auOk = AUD.ok();
     $('#audioBody').innerHTML = `
       <table class="sheet"><caption>背景音乐（循环）</caption>
-        <thead><tr><th>文件</th><th>时长</th><th>音量</th><th>触发</th></tr></thead>
-        <tbody><tr><td class="name">media/happy1.mp3</td><td class="num">14.9 s</td><td class="num">${pct((DATA.optsDefaults && DATA.optsDefaults.volMusic) || 0)}</td>
+        <thead><tr><th style="width:52px">试听</th><th>文件</th><th>时长</th><th>音量</th><th>触发</th></tr></thead>
+        <tbody><tr><td><button type="button" class="mini-btn" id="sndMusic" title="试听 media/happy1.mp3">▶</button></td>
+          <td class="name">media/happy1.mp3</td><td class="num">14.9 s</td><td class="num">${pct((DATA.optsDefaults && DATA.optsDefaults.volMusic) || 0)}</td>
           <td class="dim">声音开关打开时开始，关掉即停；切到后台自动暂停。文件由 <code>&lt;audio&gt;</code> 流式播放，<code>file://</code> 双击也能响。</td></tr></tbody></table>
       <table class="sheet"><caption>合成音效（31 个，全部 WebAudio 现场合成）</caption>
-        <thead><tr><th>名称</th><th>冷却 s</th><th>尾音 s</th><th>增益</th><th>并发档</th></tr></thead>
-        <tbody>${A.map((a) => `<tr><td class="name">${esc(a.id)}</td><td class="num">${a.cooldown}</td><td class="num">${a.tail}</td><td class="num">${a.gain}</td><td class="num">${a.cap}</td></tr>`).join('')}</tbody></table>
+        <thead><tr><th style="width:52px">试听</th><th>名称</th><th>冷却 s</th><th>尾音 s</th><th>增益</th><th>并发档</th></tr></thead>
+        <tbody>${A.map((a) => `<tr><td>${auditionHTML(a.id)}</td><td class="name">${esc(a.id)}</td><td class="num">${a.cooldown}</td><td class="num">${a.tail}</td><td class="num">${a.gain}</td><td class="num">${a.cap}</td></tr>`).join('')}</tbody></table>
+      ${auOk ? `<p class="dim" style="margin:8px 2px 0;font-size:11px">试听用的是游戏自己的 <code>src/80-audio.js</code>：13 ms 起振、带混响与并发上限，和游戏里听到的一致。</p>`
+             : `<p class="dim" style="margin:8px 2px 0;font-size:11px">音频模块没加载（<code>src/80-audio.js</code> 取不到），试听不可用。</p>`}
       <div class="roadmap">
-        <div class="step on"><i>1</i><span><b>只读预览</b>（当前）— 冷却、尾音、增益、并发上限。</span></div>
-        <div class="step"><i>2</i><span>每个音效的实时试听（调用 <code>AU.play(name)</code>）与波形/包络可视化。</span></div>
-        <div class="step"><i>3</i><span>包络与滤波器参数编辑，导出到 <code>src/80-audio.js</code> 的 DEF 表。</span></div>
+        <div class="step on"><i>1</i><span><b>实时试听</b>（当前）— 点 ▶ 直接调游戏合成器发声，冷却/尾音/增益/并发上限只读。</span></div>
+        <div class="step"><i>2</i><span>波形与包络可视化：每个音的 ADSR、滤波扫频曲线画出来。</span></div>
+        <div class="step"><i>3</i><span>参数编辑并回写 <code>src/80-audio.js</code> 的 DEF 表。</span></div>
       </div>`;
+    const m = $('#sndMusic', $('#audioBody'));
+    if (m) m.addEventListener('click', (e) => { e.stopPropagation(); auditionMusic(m); });
   }
+
 
   function renderRuntime() {
     $('#runtimeBody').innerHTML = `

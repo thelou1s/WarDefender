@@ -180,6 +180,10 @@
 
 <script src="i18n.js"></script>
 <script src="data.js"></script>
+<!-- The game's own synth, so the 试听 buttons make the real sound instead of a copy of it.
+     OPTS is the only global src/80-audio.js reads; the engine page keeps it in sync with the sliders. -->
+<script>window.OPTS = { volMusic: 1, volAmb: 0.6, volSfx: 0.6 };</script>
+<script src="../../src/80-audio.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

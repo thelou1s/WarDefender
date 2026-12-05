@@ -43,7 +43,7 @@ class Handler(SimpleHTTPRequestHandler):
         if path in ("/game", "/game/", "/play"):
             # the game itself lives one level up from the engine folder
             return self.send_asset(os.path.join(ROOT, "index.html"), "text/html; charset=utf-8")
-        if path.startswith("/media/") or path.startswith("/site/"):
+        if path.startswith("/media/") or path.startswith("/site/") or path.startswith("/src/"):
             if self.asset(path):
                 return
         return super().do_GET()
@@ -56,7 +56,7 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
             return
-        if path.startswith("/media/") or path.startswith("/site/"):
+        if path.startswith("/media/") or path.startswith("/site/") or path.startswith("/src/"):
             if self.asset(path):
                 return
         return super().do_HEAD()

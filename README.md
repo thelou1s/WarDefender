@@ -109,8 +109,8 @@ everything else still runs. On GitHub Pages the folder ships with the site.
 
 ## Version
 
-`0.1.15`. **Every change bumps the patch by `+0.0.1`** (see `AGENTS.md`). It lives in one place,
-`src/00-util.js` (`const VERSION = '0.1.15'`); `tools/build.py`
+`0.1.16`. **Every change bumps the patch by `+0.0.1`** (see `AGENTS.md`). It lives in one place,
+`src/00-util.js` (`const VERSION = '0.1.16'`); `tools/build.py`
 stamps it into the loading screen (`V0.1.0` under the beacon line) and `window.__wd.VERSION`
 exposes it to the test harness. Nothing is printed in the HUD.
 
@@ -159,6 +159,11 @@ Options changed there are pushed to `localStorage['wardefender.opts']` on every 
 the build id (`__v`). A game tab on the same origin applies them live through a `storage` listener —
 no reload — and `应用到游戏` is what bakes them into `src/04-opts.js`. A stored copy written by a
 different build is ignored, so a rebuilt default never loses to a stale tab.
+
+The 音频 tab auditions all 31 synthesised sounds from a ▶ next to each row. It loads the game's own
+`src/80-audio.js` into the page (the only global that file reads is `OPTS`, so the page hands it a
+live shim of its slider values), which means what you hear is the real voice, tail and reverb rather
+than a lookalike; the ambience beds are muted for the audition so a quiet one-shot stays audible.
 
 
 `tools/engine/` is a parameter and asset editor for the game. Its first tab is the

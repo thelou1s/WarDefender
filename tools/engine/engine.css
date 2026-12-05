@@ -599,3 +599,18 @@ textarea.editor:focus { border-color: #6d5424; box-shadow: 0 0 0 2px rgba(232,17
   .statusbar { padding: 4px 8px; font-size: 9.5px; }
   .table-wrap tr.keyRow { height: 40px; }
 }
+
+/* ----------------------------------------------------------------- audition */
+.mini-btn {
+  appearance: none; -webkit-appearance: none;
+  width: 26px; height: 22px; padding: 0; border-radius: 3px; cursor: pointer;
+  border: 1px solid var(--line); background: #12161f; color: var(--ember);
+  font: 600 11px/1 var(--ui, ui-monospace, Menlo, monospace);
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background .12s, color .12s, border-color .12s;
+}
+.mini-btn:hover { background: #1b2130; color: var(--parch); border-color: #3a3f4e; }
+.mini-btn:active { background: var(--ember); color: #0b0d14; }
+.mini-btn.on { background: var(--ember); color: #0b0d14; border-color: var(--ember); }
+.mini-btn:focus-visible { outline: 2px solid var(--ember); outline-offset: 1px; }
+@media (max-width: 860px) { .mini-btn { width: 30px; height: 26px; font-size: 12px; } }
