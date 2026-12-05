@@ -1368,10 +1368,10 @@ window.WD_DATA = {
   "zoom": 1,
   "camFollow": "fixed",
   "volMusic": 1,
-  "volAmb": 0.6,
-  "volSfx": 0.6
+  "volAmb": 0.15,
+  "volSfx": 1
  },
- "version": "0.1.17",
+ "version": "0.1.18",
  "economy": {
   "startGold": 25,
   "startLives": 20,

@@ -12,7 +12,7 @@ const ZOOM_STEPS = [.7, .85, 1, 1.2, 1.45];
 
 const OPTS_DEFAULTS = {
   padRing: 'always', follow: 'hide', zoom: 1, camFollow: 'fixed',
-  volMusic: 1, volAmb: 0.6, volSfx: 0.6,   // 0 = that bus is off
+  volMusic: 1, volAmb: 0.15, volSfx: 1,    // 0 = that bus is off
 }; // @opts-defaults
 
 const OPTS = (() => {
@@ -51,7 +51,7 @@ const OPTS = (() => {
     o.volAmb = vol(HASH.volamb, o.volAmb);
     o.volSfx = vol(HASH.volsfx, o.volSfx);
   } else {
-    o.volMusic = vol(o.volMusic, 1); o.volAmb = vol(o.volAmb, 0.6); o.volSfx = vol(o.volSfx, 0.6);
+    o.volMusic = vol(o.volMusic, 1); o.volAmb = vol(o.volAmb, 0.15); o.volSfx = vol(o.volSfx, 1);
   }
   return o;
 })();
