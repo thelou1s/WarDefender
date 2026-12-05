@@ -1,5 +1,5 @@
 window.WD_DATA = {
- "generated": "2026-12-04",
+ "generated": "2026-12-05",
  "build": "HEAD",
  "towers": {
   "archer": {
@@ -1142,14 +1142,14 @@ window.WD_DATA = {
    "cooldown": 0.05,
    "cap": 1,
    "tail": 0.3,
-   "gain": 0.55
+   "gain": 0.9
   },
   {
    "id": "arrowHit",
    "cooldown": 0.045,
    "cap": 0,
    "tail": 0.15,
-   "gain": 0.5
+   "gain": 0.9
   },
   {
    "id": "cannon",
@@ -1371,7 +1371,7 @@ window.WD_DATA = {
   "volAmb": 0.6,
   "volSfx": 0.6
  },
- "version": "0.1.15",
+ "version": "0.1.17",
  "economy": {
   "startGold": 25,
   "startLives": 20,

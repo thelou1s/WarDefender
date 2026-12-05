@@ -458,8 +458,8 @@ const AU = (function () {
   };
 
   const DEF = {
-    bow: [S.bow, 0.05, 0.18, 1, 0.3, 0.55],
-    arrowHit: [S.arrowHit, 0.045, 0.12, 0, 0.15, 0.5],
+    bow: [S.bow, 0.05, 0.18, 1, 0.3, 0.9],
+    arrowHit: [S.arrowHit, 0.045, 0.12, 0, 0.15, 0.9],
     cannon: [S.cannon, 0.09, 0.45, 2, 1.6, 0.9],
     explode: [S.explode, 0.08, 0.5, 2, 1.5, 0.85],
     charge: [S.charge, 0.12, 0.3, 0, 0.6, 0.6],
