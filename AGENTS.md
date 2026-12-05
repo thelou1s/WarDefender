@@ -12,6 +12,10 @@ and ships in the same commit as the change:
 The number lives in that one line. `tools/build.py` stamps it into the loading screen, and
 `window.__wd.VERSION` exposes it to the harness, so nothing else needs editing.
 
+Also bump the `?v=` suffix on the five asset URLs in `tools/engine/index.html` (`engine.css`,
+`i18n.js`, `data.js`, `80-audio.js`, `app.js`) to the same version: GitHub Pages caches those for
+10 minutes, and the stamp is what makes a release visible without a hard refresh.
+
 ## Before you commit
 
 - `python3 tools/build.py /tmp/check.html && diff -q index.html /tmp/check.html` — the checked-in

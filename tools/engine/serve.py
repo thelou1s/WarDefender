@@ -35,7 +35,11 @@ class Handler(SimpleHTTPRequestHandler):
         if not os.path.abspath(full).startswith(ROOT + os.sep) or not os.path.isfile(full):
             return False
         ctype = mimetypes.guess_type(full)[0] or "application/octet-stream"
-        self.send_asset(full, ctype, cache="no-store" if rel.endswith(".html") else "max-age=3600")
+        # a dev tool: only the big media files are worth caching, everything else must be
+        # re-read so an edit here is visible on the next reload (end_headers() also stamps
+        # no-store, and two conflicting Cache-Control values leave the browser guessing)
+        cache = "max-age=86400" if rel.startswith("media/") else "no-store"
+        self.send_asset(full, ctype, cache=cache)
         return True
 
     def do_GET(self):
@@ -72,6 +76,7 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", cache)
+        self._cached = True
         self.end_headers()
         if self.command != "HEAD":
             self.wfile.write(data)
@@ -150,8 +155,8 @@ class Handler(SimpleHTTPRequestHandler):
         self.end_headers()
 
     def end_headers(self):
-        # file:// and localhost both benefit from a permissive CORS header here
-        if not self.path.startswith("/apply"):
+        # no double Cache-Control: send_asset() sets its own for media, the rest gets it here
+        if not self.path.startswith("/apply") and not getattr(self, "_cached", False):
             self.send_header("cache-control", "no-store")
         super().end_headers()
 
