@@ -4,3 +4,10 @@ tools/shots/
 *.wav
 !media/*.mp3
 clips/
+
+# desktop packaging
+node_modules/
+dist/
+desktop/game/
+steam/content/
+steam/output/

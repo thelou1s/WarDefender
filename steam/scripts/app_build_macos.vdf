@@ -1,0 +1,14 @@
+"appbuild"
+{
+	"appid"     "APPID"
+	"desc"      "WarDefender macos build"
+	"buildoutput" "../output"
+	"contentroot" "../content"
+	"setlive"   ""
+	"preview"   "0"
+
+	"depots"
+	{
+		"DEPOTID_MAC" "../scripts/depot_build_macos.vdf"
+	}
+}

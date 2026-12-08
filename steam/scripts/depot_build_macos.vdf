@@ -1,0 +1,13 @@
+// macOS depots must keep the .app bundle whole and carry the exec bit; SteamPipe stores
+// permissions, so upload the built .app as-is rather than a zip.
+"DepotBuildConfig"
+{
+	"DepotID"       "DEPOTID_MAC"
+	"contentroot"   "../content/macos"
+	"FileMapping"
+	{
+		"LocalPath" "*.app/*"
+		"DepotPath" "."
+		"recursive" "1"
+	}
+}

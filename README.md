@@ -109,8 +109,8 @@ everything else still runs. On GitHub Pages the folder ships with the site.
 
 ## Version
 
-`0.1.19`. **Every change bumps the patch by `+0.0.1`** (see `AGENTS.md`). It lives in one place,
-`src/00-util.js` (`const VERSION = '0.1.19'`); `tools/build.py`
+`0.1.20`. **Every change bumps the patch by `+0.0.1`** (see `AGENTS.md`). It lives in one place,
+`src/00-util.js` (`const VERSION = '0.1.20'`); `tools/build.py`
 stamps it into the loading screen (`V0.1.0` under the beacon line) and `window.__wd.VERSION`
 exposes it to the test harness. Nothing is printed in the HUD.
 
@@ -152,6 +152,23 @@ system font; that is what makes Chinese and Japanese readable without a second a
 `python3 tools/engine/catalog.py` regenerates the bundled strings from the catalogue, and
 the engine page below edits them. To change one line quickly, put a bundle in
 localStorage `wardefender.i18n` (the engine page does this) — no rebuild needed.
+
+## Ship it (Steam)
+
+The web build is the game; `desktop/` wraps it with Electron so Steam has a native executable per
+platform. `steam/` holds the SteamPipe scaffolding.
+
+```bash
+cd desktop && npm install          # once
+npm run dist:win                   # NSIS installer + zip + win-unpacked  (Steam uploads win-unpacked)
+npm run dist:mac                   # dmg + zip for arm64 and x64
+./steam/upload.sh                  # stage steam/content/{windows,macos} for steamcmd
+```
+
+Artifacts land in `dist/` (gitignored): `WarDefender-<ver>-win-x64-setup.exe`,
+`WarDefender-<ver>-win-x64.zip`, `WarDefender-<ver>-mac-{arm64,x64}.dmg`, matching `.zip`s, plus the
+unpacked trees. `steam/README.md` has the full release order, the `APPID`/`DEPOTID` placeholders and
+what is (and is not) wired for Steamworks yet.
 
 ## Engine page
 

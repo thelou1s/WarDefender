@@ -1,0 +1,17 @@
+// Uploads the Windows depot. Run with:
+//   steamcmd +login <account> +run_app_build "$(pwd)/steam/scripts/app_build_windows.vdf" +quit
+// Replace APPID / DEPOTID with the numbers from partner.steamgames.com (App Admin → SteamPipe).
+"appbuild"
+{
+	"appid"     "APPID"
+	"desc"      "WarDefender windows build"
+	"buildoutput" "../output"
+	"contentroot" "../content"
+	"setlive"   ""
+	"preview"   "0"
+
+	"depots"
+	{
+		"DEPOTID" "../scripts/depot_build_windows.vdf"
+	}
+}

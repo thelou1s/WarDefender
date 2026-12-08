@@ -1,0 +1,64 @@
+{
+  "name": "wardefender",
+  "productName": "WarDefender",
+  "version": "0.1.20",
+  "description": "WarDefender — one lane, one beacon, and a commander who fights until you take over.",
+  "author": { "name": "thelou1s" },
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "stage": "node ../tools/stage-desktop.js",
+    "start": "npm run stage && electron .",
+    "dist:win": "npm run stage && electron-builder --win --x64",
+    "dist:mac": "npm run stage && electron-builder --mac",
+    "dist": "npm run dist:win && npm run dist:mac"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.thelou1s.wardefender",
+    "productName": "WarDefender",
+    "copyright": "© 2026 thelou1s",
+    "directories": { "output": "../dist", "buildResources": "build" },
+    "files": ["main.js", "preload.js", "package.json", "game/**/*"],
+    "asar": true,
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "zip", "arch": ["x64"] }
+      ],
+      "artifactName": "WarDefender-${version}-win-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "WarDefender",
+      "artifactName": "WarDefender-${version}-win-${arch}-setup.${ext}"
+    },
+    "mac": {
+      "icon": "build/icon.icns",
+      "category": "public.app-category.games",
+      "target": [
+        { "target": "dmg", "arch": ["arm64", "x64"] },
+        { "target": "zip", "arch": ["arm64", "x64"] }
+      ],
+      "artifactName": "WarDefender-${version}-mac-${arch}.${ext}",
+      "darkModeSupport": true
+    },
+    "dmg": {
+      "title": "WarDefender ${version}",
+      "window": { "width": 560, "height": 380 },
+      "contents": [
+        { "x": 150, "y": 190, "type": "file" },
+        { "x": 410, "y": 190, "type": "link", "path": "/Applications" }
+      ]
+    }
+  }
+}
