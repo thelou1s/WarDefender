@@ -1,5 +1,5 @@
 /**
- * WarDefender — desktop shell.
+ * Light Defender (守卫光之城) — desktop shell.
  *
  * The whole game is one index.html (WebGL2 + WebAudio, no network). This shell exists so Steam can
  * launch a native executable: a single window, no menu, no address bar, fullscreen on F11, and the
@@ -9,6 +9,13 @@ const { app, BrowserWindow, Menu, shell, screen } = require('electron');
 const path = require('path');
 
 const GAME = path.join(__dirname, 'game', 'index.html');
+
+// The game ships two names: English (default) and the Chinese one, picked from the OS locale.
+// The window title follows the page's own document.title, so switching ?lang= in game also
+// switches the title bar; this only sets the name the OS shows for the process / dock.
+const NAMES = { zh: '守卫光之城', en: 'Light Defender' };
+const NAME = /^zh/i.test(app.getLocale() || '') ? NAMES.zh : NAMES.en;
+app.setName(NAME);
 
 // One instance only: a second launch focuses the running window (Steam sometimes re-launches).
 if (!app.requestSingleInstanceLock()) {
@@ -30,7 +37,7 @@ if (!app.requestSingleInstanceLock()) {
       minWidth: 960,
       minHeight: 600,
       backgroundColor: '#05070c',
-      title: 'WarDefender',
+      title: NAME,
       show: false,
       autoHideMenuBar: true,
       webPreferences: {

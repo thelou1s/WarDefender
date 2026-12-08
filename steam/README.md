@@ -1,4 +1,4 @@
-# Shipping WarDefender on Steam
+# Shipping Light Defender (守卫光之城) on Steam
 
 Two builds, one codebase. The game itself is `index.html`; the desktop shell in `desktop/` wraps it
 with Electron so Steam has a native executable to launch on each storefront platform.
@@ -7,8 +7,8 @@ with Electron so Steam has a native executable to launch on each storefront plat
 
 | Target | Command | Artifact |
 | --- | --- | --- |
-| Windows x64 | `cd desktop && npm run dist:win` | `dist/WarDefender-<ver>-win-x64-setup.exe` (installer), `…-win-x64.zip`, `dist/win-unpacked/` (what Steam uploads) |
-| macOS (arm64 + x64) | `cd desktop && npm run dist:mac` | `dist/WarDefender-<ver>-mac-arm64.dmg`, `…-mac-x64.dmg`, matching `.zip`s, `dist/mac*/WarDefender.app` |
+| Windows x64 | `cd desktop && npm run dist:win` | `dist/LightDefender-<ver>-win-x64-setup.exe` (installer), `…-win-x64.zip`, `dist/win-unpacked/` (what Steam uploads) |
+| macOS (arm64 + x64) | `cd desktop && npm run dist:mac` | `dist/LightDefender-<ver>-mac-arm64.dmg`, `…-mac-x64.dmg`, matching `.zip`s, `dist/mac*/Light Defender.app` |
 
 Steam does **not** take the installer or the DMG: it takes the unpacked tree (`win-unpacked/`) and the
 `.app` bundle. `./steam/upload.sh` stages exactly those into `steam/content/{windows,macos}`.
@@ -17,7 +17,7 @@ Steam does **not** take the installer or the DMG: it takes the unpacked tree (`w
 
 1. `python3 tools/build.py` — ships a fresh `index.html` from `src/`.
 2. `cd desktop && npm run dist` — builds both platforms (needs the toolchain notes below).
-3. `./steam/upload.sh` — stages `dist/win-unpacked/` and `dist/mac*/WarDefender.app`.
+3. `./steam/upload.sh` — stages `dist/win-unpacked/` and `dist/mac*/Light Defender.app`.
 4. Set `APPID` / `DEPOTID` (Windows) and `DEPOTID_MAC` in `steam/scripts/*.vdf` — the numbers live
    in Steamworks → App Admin → SteamPipe → Depots.
 5. `STEAM_USER=<you> ./steam/upload.sh --push` — runs `steamcmd` for both app builds.

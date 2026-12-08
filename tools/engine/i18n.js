@@ -3,8 +3,8 @@ window.WD_I18N = {
  "meta": {
   "version": 1,
   "source": "en",
-  "game": "WarDefender",
-  "updated": "2026-12-04"
+  "game": "Light Defender",
+  "updated": "2026-12-08"
  },
  "languages": [
   {
@@ -688,7 +688,7 @@ window.WD_I18N = {
   {
    "k": "card.title",
    "g": "card",
-   "en": "WarDefender",
+   "en": "Light Defender",
    "where": "标题卡主标题",
    "max": 22,
    "t": {
@@ -718,7 +718,7 @@ window.WD_I18N = {
   {
    "k": "shell.error",
    "g": "shell",
-   "en": "WarDefender could not start.",
+   "en": "Light Defender could not start.",
    "where": "WebGL2 缺失",
    "max": 30,
    "t": {

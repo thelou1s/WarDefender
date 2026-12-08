@@ -1,8 +1,8 @@
 {
-  "name": "wardefender",
-  "productName": "WarDefender",
-  "version": "0.1.20",
-  "description": "WarDefender — one lane, one beacon, and a commander who fights until you take over.",
+  "name": "lightdefender",
+  "productName": "Light Defender",
+  "version": "0.1.21",
+  "description": "Light Defender — one lane, one beacon, and a commander who fights until you take over.",
   "author": { "name": "thelou1s" },
   "license": "UNLICENSED",
   "private": true,
@@ -19,8 +19,8 @@
     "electron-builder": "^25.1.8"
   },
   "build": {
-    "appId": "com.thelou1s.wardefender",
-    "productName": "WarDefender",
+    "appId": "com.thelou1s.lightdefender",
+    "productName": "Light Defender",
     "copyright": "© 2026 thelou1s",
     "directories": { "output": "../dist", "buildResources": "build" },
     "files": ["main.js", "preload.js", "package.json", "game/**/*"],
@@ -31,7 +31,7 @@
         { "target": "nsis", "arch": ["x64"] },
         { "target": "zip", "arch": ["x64"] }
       ],
-      "artifactName": "WarDefender-${version}-win-${arch}.${ext}"
+      "artifactName": "LightDefender-${version}-win-${arch}.${ext}"
     },
     "nsis": {
       "oneClick": false,
@@ -39,8 +39,8 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "WarDefender",
-      "artifactName": "WarDefender-${version}-win-${arch}-setup.${ext}"
+      "shortcutName": "Light Defender",
+      "artifactName": "LightDefender-${version}-win-${arch}-setup.${ext}"
     },
     "mac": {
       "icon": "build/icon.icns",
@@ -49,11 +49,11 @@
         { "target": "dmg", "arch": ["arm64", "x64"] },
         { "target": "zip", "arch": ["arm64", "x64"] }
       ],
-      "artifactName": "WarDefender-${version}-mac-${arch}.${ext}",
+      "artifactName": "LightDefender-${version}-mac-${arch}.${ext}",
       "darkModeSupport": true
     },
     "dmg": {
-      "title": "WarDefender ${version}",
+      "title": "Light Defender ${version}",
       "window": { "width": 560, "height": 380 },
       "contents": [
         { "x": 150, "y": 190, "type": "file" },

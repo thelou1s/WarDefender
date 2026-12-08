@@ -4,7 +4,7 @@
 "appbuild"
 {
 	"appid"     "APPID"
-	"desc"      "WarDefender windows build"
+	"desc"      "Light Defender windows build"
 	"buildoutput" "../output"
 	"contentroot" "../content"
 	"setlive"   ""

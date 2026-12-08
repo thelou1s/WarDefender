@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local server for the WarDefender engine page.
+"""Local server for the Light Defender engine page.
 
     python3 tools/engine/serve.py            # http://127.0.0.1:8787/
     PORT=9000 python3 tools/engine/serve.py
@@ -165,7 +165,7 @@ def main():
     port = int(os.environ.get("PORT", "8787"))
     mimetypes.add_type("text/javascript", ".js")
     srv = ThreadingHTTPServer(("127.0.0.1", port), Handler)
-    print(f"WarDefender engine  →  http://127.0.0.1:{port}/")
+    print(f"Light Defender engine  →  http://127.0.0.1:{port}/")
     print(f"  edits write to   {os.path.relpath(STRINGS, ROOT)}  + rebuild index.html")
     print(f"  options write to {os.path.relpath(OPTS, ROOT)}")
     try:

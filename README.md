@@ -1,6 +1,8 @@
-# WarDefender
+# Light Defender · 守卫光之城
 
-中文名：**守卫光之城**（`zh-Hans` 下的 `card.title`，即窗口标题、加载屏与标题卡上显示的名字；英文与日文仍用 `WarDefender`）。
+游戏名随语言切换（`card.title`，也就是窗口标题、加载屏和标题卡上显示的名字）：
+`zh-Hans` 是 **守卫光之城**，`en` 是 **Light Defender**，`ja` 用 `Light Defender`。桌面端同理——
+macOS 的 Finder 名称按系统语言走 `InfoPlist`，窗口标题跟游戏内语言走。
 
 A self-playing 3D isometric tower defense in a single HTML file.
 
@@ -165,8 +167,8 @@ npm run dist:mac                   # dmg + zip for arm64 and x64
 ./steam/upload.sh                  # stage steam/content/{windows,macos} for steamcmd
 ```
 
-Artifacts land in `dist/` (gitignored): `WarDefender-<ver>-win-x64-setup.exe`,
-`WarDefender-<ver>-win-x64.zip`, `WarDefender-<ver>-mac-{arm64,x64}.dmg`, matching `.zip`s, plus the
+Artifacts land in `dist/` (gitignored): `LightDefender-<ver>-win-x64-setup.exe`,
+`LightDefender-<ver>-win-x64.zip`, `LightDefender-<ver>-mac-{arm64,x64}.dmg`, matching `.zip`s, plus the
 unpacked trees. `steam/README.md` has the full release order, the `APPID`/`DEPOTID` placeholders and
 what is (and is not) wired for Steamworks yet.
 
