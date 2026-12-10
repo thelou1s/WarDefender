@@ -63,7 +63,13 @@ try {
   await sleep(600);
   for (const op of args) {
     const k = op.slice(0, op.indexOf(':')), v = op.slice(op.indexOf(':') + 1);
-    if (k === 'wait') await sleep(+v);
+    if (k === 'save') { // save:PATH:EXPR — evaluate EXPR (a base64 string) and write the bytes
+      const cut = v.indexOf(':'); const outPath = v.slice(0, cut), expr = v.slice(cut + 1);
+      const r = await send('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true });
+      const val = r.result && r.result.result && r.result.result.value;
+      if (typeof val !== 'string') { console.error('[cdp] save: expression did not return a string'); quit(1); }
+      fs.writeFileSync(outPath, Buffer.from(val, 'base64')); console.log('saved', outPath, fs.statSync(outPath).size, 'bytes');
+    }
     else if (k === 'prof') { // CPU profile for v ms, self-time ranking by function
       await send('Profiler.enable'); await send('Profiler.setSamplingInterval', { interval: 200 }); await send('Profiler.start');
       await sleep(+v || 4000);

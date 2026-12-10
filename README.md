@@ -255,6 +255,9 @@ build of these tools: `pkill -9 -f 'user-data-dir=.*wardefender-'` clears it.
 node tools/cdp.js "seed=4&ff=30" wait:2000 shot:battle eval:"__wd.G.lives"
 ```
 
+`cdp.js` also takes `save:PATH:EXPR`, which evaluates `EXPR` (a base64 string) and writes the bytes to
+`PATH` — that is how the `.glb` exports below are produced without a browser window.
+
 `cdp.js` runs the game in real time and accepts `wait`, `shot`, `eval`, `click`, `move` and `key` steps. Screenshots go to `tools/shots/`. With `MOBILE=1` (and `DPR=3` for a phone's pixel density) it emulates a touch screen of the given size and also accepts `tap`, `drag`, `pinch`, `rotate` and `safe` steps:
 
 ```bash
@@ -289,6 +292,45 @@ URL flags, for example `index.html#seed=4&fps=1`:
 | `noopt=1` | Refresh every shadow map every frame and blur every pixel, for comparing speed |
 | `lang=CODE` | Force a UI language (`en`, `zh-Hans`, `ja`, …) |
 | `manual=1` | Do not start the loop (used by `record.js`) |
+
+## Export the map to Blender
+
+Everything on screen is built at runtime out of `Soup` vertex buffers — there are no model files
+in the repo, and the bundled three.js has no `GLTFExporter`. `src/95-export.js` therefore hand-writes
+a glTF 2.0 container (one binary chunk: positions, normals, vertex colours, indices) and exposes it
+as a dev tool. Blender imports the result with **File → Import → glTF 2.0 (.glb)**; the palette
+survives as a `COLOR_0` attribute that Blender's importer wires into each material's base colour.
+
+```bash
+# whole board as it stands (terrain, props, towers, monsters) → exports/
+node tools/cdp.js "seed=4&ff=20" wait:9000 save:exports/lightdefender-board.glb:"__wd.exportGLBBase64()"
+
+# only the towers: build one of each, then hand the exporter a keep() predicate
+node tools/cdp.js "seed=4&ff=26" wait:9000 \
+  eval:"['archer','bombard','spire','guard'].forEach((k,i)=>__wd.build(i*2,k,2))" wait:800 \
+  eval:"(()=>{const keep=new Set(__wd.G.towers.map(t=>t.group));window.__keep=o=>{for(let n=o;n;n=n.parent)if(keep.has(n))return true;return false};return 1})()" \
+  save:exports/lightdefender-towers.glb:"__wd.exportGLBBase64({keep:__keep})"
+```
+
+In the browser: `__wd.downloadGLB('board')` from the console, or open the page with `?export=1` and it
+downloads itself once the board is up. `__wd.exportGLB({ keep })` returns the bytes plus stats
+(`nodes`, `meshes`, `materials`, `tris`, `bytes`, `skipped`).
+
+Two exports ship in `exports/`: `lightdefender-board.glb` (330 nodes, 96k triangles, 10.0 MB) and
+`lightdefender-towers.glb` (29 nodes, 9.5k triangles, 1.1 MB, all four towers at level 2 with their
+build scaffolding still up — that is the live state, not a model sheet).
+
+What does not survive the trip, by design:
+
+- **Shader-mixed surfaces** (water, lava pools) carry no vertex colours and a white base colour, so
+  they export as a single flat tint approximating the pond.
+- **Particles, weather and the post chain** are `ShaderMaterial` quads the exporter skips.
+- **Node names are generated** (`part@7`, `mesh@3`) because the game builds meshes without names;
+  rename in Blender once and the hierarchy stays.
+- Nothing is UV-unwrapped: the game paints with vertex colours, so retexturing means projecting or
+  baking first.
+
+`src/95-export.js` is pure export code — the game never calls it, and it costs one script tag.
 
 ## License
 
