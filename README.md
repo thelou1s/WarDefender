@@ -195,6 +195,11 @@ rebuilds `index.html`.
 python3 tools/engine/serve.py      # then open http://127.0.0.1:8787/
 ```
 
+Its 模型 tab lists every independent model in the game (towers × 3 levels, monsters, units,
+structures, props, projectiles) with a rendered thumbnail, a localized name and description,
+and a one-click **导出 GLB** button per row. The page reads generated assets under
+`tools/engine/models/`; regenerate them with `node tools/engine/gen-models.js`.
+
 See [tools/engine/README.md](tools/engine/README.md) for the data flow and the roadmap for
 the numbers, assets, audio and runtime tabs.
 

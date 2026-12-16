@@ -12,8 +12,8 @@ and ships in the same commit as the change:
 The number lives in that one line. `tools/build.py` stamps it into the loading screen, and
 `window.__wd.VERSION` exposes it to the harness, so nothing else needs editing.
 
-Also bump the `?v=` suffix on the five asset URLs in `tools/engine/index.html` (`engine.css`,
-`i18n.js`, `data.js`, `80-audio.js`, `app.js`) to the same version: GitHub Pages caches those for
+Also bump the `?v=` suffix on the six asset URLs in `tools/engine/index.html` (`engine.css`,
+`i18n.js`, `data.js`, `models.js`, `80-audio.js`, `app.js`) to the same version: GitHub Pages caches those for
 10 minutes, and the stamp is what makes a release visible without a hard refresh.
 
 ## Before you commit
@@ -26,6 +26,9 @@ Also bump the `?v=` suffix on the five asset URLs in `tools/engine/index.html` (
 - Do not leave a headless Chrome behind. `pgrep -f 'user-data-dir=.*wardefender-'` must be empty.
 
 ## Engine page
+
+Regenerating the engine's model catalogue after changing a model recipe: `node tools/engine/gen-models.js`
+(writes `tools/engine/models.js`, `tools/engine/models/thumbs/`, `tools/engine/models/glb/`).
 
 `tools/engine/` edits live state that ships with the game: `python3 tools/engine/serve.py` then open
 `http://127.0.0.1:8787/`. Options written there land in `src/04-opts.js` (`// @opts-defaults`) and

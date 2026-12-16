@@ -53,6 +53,8 @@ PORT=9000 python3 tools/engine/serve.py
 | `gen.js` | 用括号配对从 `src/60-towers.js`、`src/61-monsters.js`、`src/29-biome.js`、`src/80-audio.js` 抽出表，生成 `data.js` |
 | `data.js` / `i18n.js` | 生成物，勿手改（`node tools/engine/gen.js`、`python3 tools/engine/catalog.py`） |
 | `index.html` / `engine.css` / `app.js` | 页面本体 |
+| `gen-models.js` | 用无头 Chrome 跑 `src/96-studio.js`，生成 `models.js`、`models/thumbs/` 与 `models/glb/` |
+| `models.js` / `models/` | 模型页生成物，勿手改 |
 | `serve.py` | 本地服务：`GET /game` 直接返回仓库根部的 `index.html`，`POST /apply` 把页面上的 bundle 写回 `src/03-strings.js` 并调用 `tools/build.py` 重建 `index.html` |
 
 ## 语言页怎么工作
@@ -87,6 +89,26 @@ catalog.py ─┐
    `<script src="../../src/80-audio.js">` 引入，页面只补一个 `window.OPTS` 影子对象给合成器读音量）；
    试听是「干声」——进来先把环境声压到 0，冷却/尾音/增益/并发上限仍然只读。
 4. **运行**：画质档、像素比、FPS 曲线、存档导入导出与一键复现 URL。
+
+
+## 模型页
+
+「模型」标签列出游戏里每一个独立模型（4 类塔 × 3 级 = 12、27 种怪物、3 个战斗单位、
+5 个建筑、37 个道具、6 个投射物，共 90 个）。每行左边是 256px 缩略图，中间是名称、简介
+与三角数 / 包围盒，最右侧的「导出 GLB」直接下载该模型的可独立使用 glTF 2.0 文件。
+
+页面读的是生成物：`models.js`（元数据）+ `models/thumbs/*.png` + `models/glb/*.glb`。它们由
+`node tools/engine/gen-models.js` 生成 —— 脚本通过 `tools/cdp.js` 无头打开游戏，在页面里用
+`src/96-studio.js` 的 `__wdStudio` 逐个搭建模型、渲染缩略图并调用 `src/95-export.js` 导出 GLB。
+改了模型配方后重新跑一次即可：
+
+```bash
+python3 tools/build.py
+node tools/engine/gen-models.js
+```
+
+引擎页里的名称与简介跟随当前语言（`zh-Hans` 中文，其余英文），数据取自游戏自己的
+`src/03-strings.js`。
 
 ## 手机上
 

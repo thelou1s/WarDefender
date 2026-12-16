@@ -141,6 +141,7 @@
     { id: 'lang', name: '语言', sub: 'Language', icon: 'lang', live: true },
     { id: 'numbers', name: '数值', sub: 'Numbers', icon: 'calc' },
     { id: 'assets', name: '资源', sub: 'Assets', icon: 'cube' },
+    { id: 'models', name: '模型', sub: 'Models', icon: 'model' },
     { id: 'audio', name: '音频', sub: 'Audio', icon: 'wave' },
     { id: 'runtime', name: '运行', sub: 'Runtime', icon: 'play' },
   ];
@@ -148,6 +149,7 @@
     lang: '<path d="M2 3h7M5.5 3v10M2 8h7c0 3-2 5-5 5"/><path d="M9 8c0 3 2 5 5 5"/>',
     calc: '<rect x="2.5" y="2" width="11" height="12" rx="1"/><path d="M4.5 5h7M4.5 8h2M8 8h3.5M4.5 11h2M8 11h3.5"/>',
     cube: '<path d="M8 2l5.5 3v6L8 14l-5.5-3V5z"/><path d="M2.5 5L8 8l5.5-3M8 8v6"/>',
+    model: '<path d="M8 2l5.5 3v6L8 14l-5.5-3V5z"/><path d="M8 8v6M2.5 5L8 8l5.5-3"/><circle cx="8" cy="7" r="1.2"/>',
     wave: '<path d="M2 8h2l2-5 3 10 2-5h3"/>',
     play: '<circle cx="8" cy="8" r="6"/><path d="M6.5 5.5l4 2.5-4 2.5z"/>',
     tower: '<path d="M5 14V6h6v8z"/><path d="M4 6h8M6.5 6V3h3v3"/>',
@@ -184,6 +186,7 @@
     location.hash = id;
     if (id === 'numbers') { renderNumbers(); renderOpts(); }
     if (id === 'assets') { renderAssets(); renderOpts(); }
+    if (id === 'models') renderModels();
     if (id === 'audio') renderAudio();
     if (id === 'runtime') renderRuntime();
     wrapSheets($('.pane'));
@@ -849,6 +852,61 @@ open http://127.0.0.1:8787/            # 在这个页面里编辑</pre>
     toast('已把「' + (OPT_LABEL[k] || k) + '」改为「' + (k === 'padRing' ? (val === 'always' ? '始终显示' : '默认') : k === 'follow' ? (val === 'show' ? '显示' : '不显示') : k === 'camFollow' ? (val === 'fixed' ? '固定不跟随' : '跟随战场') : val) + '」', 'ok', '点「应用到游戏」写进游戏，或「测试游戏」立刻看效果');
   }
 
+  /* ------------------------------------------------------------------ models */
+  const MODEL_KINDS = {
+    tower: ['塔', 'Towers'], monster: ['怪物', 'Monsters'], unit: ['单位', 'Units'],
+    structure: ['建筑', 'Structures'], prop: ['道具', 'Props'], item: ['投射物', 'Projectiles'],
+  };
+  let modelKind = 'all', modelQuery = '';
+  function renderModels() {
+    const body = $('#modelsBody');
+    if (!body) return;
+    const list = (window.WD_MODELS || []);
+    if (!list.length) {
+      body.innerHTML = '<p class="dim">还没有模型清单。在仓库根目录运行 <code>node tools/engine/gen-models.js</code>，会生成 <code>models.js</code>、<code>models/thumbs/</code> 与 <code>models/glb/</code>。</p>';
+      return;
+    }
+    const zh = (S.lang || '').startsWith('zh');
+    const kLabel = (k) => { const x = MODEL_KINDS[k] || [k, k]; return zh ? x[0] : x[1]; };
+    const kinds = Object.keys(MODEL_KINDS).filter((k) => list.some((m) => m.kind === k));
+    const rows = list.map((m) => {
+      const tx = zh ? m.zh : m.en;
+      const hay = (m.id + ' ' + m.slug + ' ' + m.zh.name + ' ' + m.zh.desc + ' ' + m.en.name + ' ' + m.en.desc + ' ' + m.kind).toLowerCase();
+      const size = m.size ? `${m.size[0]}×${m.size[1]}×${m.size[2]}` : '';
+      return `<div class="mrow" data-kind="${esc(m.kind)}" data-q="${esc(hay)}">
+        <img class="mthumb" src="models/thumbs/${esc(m.slug)}.png" alt="${esc(tx.name)}" width="64" height="64" loading="lazy">
+        <div class="mmeta">
+          <div class="mname">${esc(tx.name)}<span class="mkind">${esc(kLabel(m.kind))}</span><span class="mstat">${m.tris} tris${size ? ' · ' + size : ''}</span></div>
+          <div class="mdesc">${esc(tx.desc)}</div>
+        </div>
+        <a class="btn tiny ghost mbtn" href="models/glb/${esc(m.slug)}.glb" download="${esc(m.slug)}.glb" title="下载 ${esc(m.slug)}.glb">导出 GLB</a>
+      </div>`;
+    }).join('');
+    body.innerHTML = `
+      <div class="models-tools">
+        <div class="search"><input id="modelSearch" type="search" placeholder="搜索模型名称 / 简介…" autocomplete="off" value="${esc(modelQuery)}"></div>
+        <div class="mchips" id="modelChips">
+          <button type="button" class="mchip" data-mk="all">${zh ? '全部' : 'All'} · ${list.length}</button>
+          ${kinds.map((k) => `<button type="button" class="mchip" data-mk="${k}">${esc(kLabel(k))} · ${list.filter((m) => m.kind === k).length}</button>`).join('')}
+        </div>
+        <span class="dim" id="modelCount"></span>
+      </div>
+      <div class="mlist" id="modelList">${rows}</div>`;
+    const sync = () => {
+      let n = 0;
+      $$('#modelList .mrow').forEach((r) => {
+        const okK = modelKind === 'all' || r.dataset.kind === modelKind;
+        const okQ = !modelQuery || r.dataset.q.includes(modelQuery.trim().toLowerCase());
+        const show = okK && okQ; r.hidden = !show; if (show) n++;
+      });
+      $('#modelCount').textContent = (zh ? '显示 ' : 'Showing ') + n + ' / ' + list.length;
+      $$('#modelChips .mchip').forEach((b) => b.classList.toggle('on', b.dataset.mk === modelKind));
+    };
+    $('#modelSearch').addEventListener('input', (e) => { modelQuery = e.target.value; sync(); });
+    $$('#modelChips .mchip').forEach((b) => { b.onclick = () => { modelKind = b.dataset.mk; sync(); }; });
+    sync();
+  }
+
   function renderAssets() {
     const B = DATA.biomes || [];
     $('#assetsBody').innerHTML = `
@@ -1168,6 +1226,7 @@ open http://127.0.0.1:8787/            # 在这个页面里编辑</pre>
   /* --------------------------------------------------------------------- boot */
   function boot() {
     load();
+    const initialHash = location.hash.replace('#', '');   // buildRail() writes #lang, so read the deep link first
     buildRail();
     const gf = $('#groupFilter');
     gf.innerHTML = '<option value="all">全部分组</option>' + S.doc.groups.map((g) => `<option value="${esc(g.id)}">${esc(g.name)} · ${S.doc.keys.filter((k) => k.g === g.id).length}</option>`).join('');
@@ -1177,8 +1236,7 @@ open http://127.0.0.1:8787/            # 在这个页面里编辑</pre>
     $('#stSave').textContent = '自动保存到本机';
     const first = S.doc.keys.filter(rowPass)[0];
     if (first) selectKey(first.k, false);
-    const h = location.hash.replace('#', '');
-    if (['numbers', 'assets', 'audio', 'runtime'].includes(h)) showTab(h);
+    if (['numbers', 'assets', 'models', 'audio', 'runtime'].includes(initialHash)) showTab(initialHash);
     console.log('[engine] ready', S.doc.keys.length, 'keys');
   }
 
