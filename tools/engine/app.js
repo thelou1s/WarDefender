@@ -855,13 +855,17 @@ open http://127.0.0.1:8787/            # 在这个页面里编辑</pre>
   /* ------------------------------------------------------------------ models */
   const MODEL_KINDS = {
     tower: ['塔', 'Towers'], monster: ['怪物', 'Monsters'], unit: ['单位', 'Units'],
-    structure: ['建筑', 'Structures'], prop: ['道具', 'Props'], item: ['投射物', 'Projectiles'],
+    structure: ['建筑', 'Structures'], terrain: ['地形', 'Terrains'],
+    prop: ['道具', 'Props'], item: ['投射物', 'Projectiles'],
   };
   let modelKind = 'all', modelQuery = '';
   function renderModels() {
     const body = $('#modelsBody');
     if (!body) return;
-    const list = (window.WD_MODELS || []);
+    const list = (window.WD_MODELS || []).slice().sort((a, b) => {
+      const ka = Object.keys(MODEL_KINDS).indexOf(a.kind), kb = Object.keys(MODEL_KINDS).indexOf(b.kind);
+      return (ka < 0 ? 99 : ka) - (kb < 0 ? 99 : kb);
+    });
     if (!list.length) {
       body.innerHTML = '<p class="dim">还没有模型清单。在仓库根目录运行 <code>node tools/engine/gen-models.js</code>，会生成 <code>models.js</code>、<code>models/thumbs/</code> 与 <code>models/glb/</code>。</p>';
       return;
@@ -874,7 +878,7 @@ open http://127.0.0.1:8787/            # 在这个页面里编辑</pre>
       const hay = (m.id + ' ' + m.slug + ' ' + m.zh.name + ' ' + m.zh.desc + ' ' + m.en.name + ' ' + m.en.desc + ' ' + m.kind).toLowerCase();
       const size = m.size ? `${m.size[0]}×${m.size[1]}×${m.size[2]}` : '';
       return `<div class="mrow" data-kind="${esc(m.kind)}" data-q="${esc(hay)}">
-        <img class="mthumb" src="models/thumbs/${esc(m.slug)}.png" alt="${esc(tx.name)}" width="64" height="64" loading="lazy">
+        <img class="mthumb" src="models/thumbs/${esc(m.slug)}.png" alt="${esc(tx.name)}" width="64" height="64">
         <div class="mmeta">
           <div class="mname">${esc(tx.name)}<span class="mkind">${esc(kLabel(m.kind))}</span><span class="mstat">${m.tris} tris${size ? ' · ' + size : ''}</span></div>
           <div class="mdesc">${esc(tx.desc)}</div>

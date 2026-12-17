@@ -193,7 +193,7 @@ window.WD_MODELS = [
    "name": "Guard post · Lv 1",
    "desc": "Footmen who block and duel on the road.  Range 3.4 · Damage 7 · Rate 7s"
   },
-  "tris": 1410,
+  "tris": 1418,
   "size": [
    2.11,
    2.92,
@@ -213,7 +213,7 @@ window.WD_MODELS = [
    "name": "Guard post · Lv 2",
    "desc": "Footmen who block and duel on the road.  Range 3.7 · Damage 10 · Rate 6s"
   },
-  "tris": 1526,
+  "tris": 1534,
   "size": [
    2.43,
    2.92,
@@ -233,7 +233,7 @@ window.WD_MODELS = [
    "name": "Guard post · Lv 3",
    "desc": "Footmen who block and duel on the road.  Range 4 · Damage 15 · Rate 5s"
   },
-  "tris": 1470,
+  "tris": 1474,
   "size": [
    2.79,
    4.52,
@@ -855,7 +855,7 @@ window.WD_MODELS = [
   },
   "tris": 2728,
   "size": [
-   17.68,
+   17.66,
    5.09,
    6.98
   ]
@@ -895,9 +895,9 @@ window.WD_MODELS = [
   },
   "tris": 2012,
   "size": [
-   8.8,
-   7,
-   7.25
+   8.74,
+   7.35,
+   7.73
   ]
  },
  {
@@ -1236,8 +1236,8 @@ window.WD_MODELS = [
   "tris": 396,
   "size": [
    4.82,
-   1.43,
-   2.07
+   1.4,
+   2.01
   ]
  },
  {
@@ -1315,9 +1315,9 @@ window.WD_MODELS = [
   },
   "tris": 320,
   "size": [
-   0.76,
-   0.88,
-   0.66
+   0.7,
+   0.87,
+   0.79
   ]
  },
  {
@@ -1335,9 +1335,9 @@ window.WD_MODELS = [
   },
   "tris": 256,
   "size": [
-   1.48,
-   2.2,
-   1.46
+   1.47,
+   2.24,
+   1.43
   ]
  },
  {
@@ -1575,9 +1575,9 @@ window.WD_MODELS = [
   },
   "tris": 560,
   "size": [
-   1.33,
-   2.9,
-   1.39
+   1.27,
+   2.94,
+   1.42
   ]
  },
  {
@@ -1595,9 +1595,9 @@ window.WD_MODELS = [
   },
   "tris": 592,
   "size": [
-   1.63,
-   0.6,
-   1.6
+   1.67,
+   0.61,
+   1.55
   ]
  },
  {
@@ -1798,6 +1798,106 @@ window.WD_MODELS = [
    0.12,
    0.6,
    0.05
+  ]
+ },
+ {
+  "id": "terrain.ashen",
+  "kind": "terrain",
+  "key": "ashen",
+  "slug": "terrain-ashen",
+  "zh": {
+   "name": "灰烬隘口",
+   "desc": "灰烬与残垣的起始关隘：焦土、断桥、荒堡与铁门。"
+  },
+  "en": {
+   "name": "Ashen Pass",
+   "desc": "The starting pass of ash and ruins: scorched earth, a broken bridge and a ruined keep."
+  },
+  "tris": 79022,
+  "size": [
+   39.81,
+   18.2,
+   37.51
+  ]
+ },
+ {
+  "id": "terrain.frost",
+  "kind": "terrain",
+  "key": "frost",
+  "slug": "terrain-frost",
+  "zh": {
+   "name": "霜降之地",
+   "desc": "霜雪覆盖的寒地：松林、冰面与霜巨人。"
+  },
+  "en": {
+   "name": "Frostfall",
+   "desc": "A frozen land under snow: pines, ice and the frost jotun."
+  },
+  "tris": 77537,
+  "size": [
+   37.55,
+   18.96,
+   39.5
+  ]
+ },
+ {
+  "id": "terrain.fen",
+  "kind": "terrain",
+  "key": "fen",
+  "slug": "terrain-fen",
+  "zh": {
+   "name": "泥沼",
+   "desc": "泥泞的沼泽：水塘、垂柳、芦苇与蛛后。"
+  },
+  "en": {
+   "name": "Mirefen",
+   "desc": "A muddy fen: pools, willows, reeds and the brood queen."
+  },
+  "tris": 101147,
+  "size": [
+   39.43,
+   18.45,
+   37.68
+  ]
+ },
+ {
+  "id": "terrain.ember",
+  "kind": "terrain",
+  "key": "ember",
+  "slug": "terrain-ember",
+  "zh": {
+   "name": "余烬裂谷",
+   "desc": "熔岩荒野：焦土、熔岩流与熔岩巨像。"
+  },
+  "en": {
+   "name": "Emberscar",
+   "desc": "Scorched lava wastes: charred ground, lava flows and the magma colossus."
+  },
+  "tris": 83373,
+  "size": [
+   37.71,
+   19.55,
+   39.22
+  ]
+ },
+ {
+  "id": "terrain.dunes",
+  "kind": "terrain",
+  "key": "dunes",
+  "slug": "terrain-dunes",
+  "zh": {
+   "name": "暮色台地",
+   "desc": "暮色台地：风蚀的砂岩、棕榈与埋骨之王。"
+  },
+  "en": {
+   "name": "Duskmesa",
+   "desc": "Dusk mesa: wind-carved sandstone, palms and the buried king."
+  },
+  "tris": 76922,
+  "size": [
+   39.2,
+   19.12,
+   37.67
   ]
  }
 ];

@@ -187,6 +187,48 @@
     return g;
   }
 
+  // Whole battlefields, one per biome. buildBoard mutates COL/BIOME.start/soupRng, so restore them
+  // and swap the live terrain shader materials for plain vertex-colour ones (the studio lights differ).
+  const TERRAIN_INFO = {
+    ashen: ['灰烬与残垣的起始关隘：焦土、断桥、荒堡与铁门。', 'The starting pass of ash and ruins: scorched earth, a broken bridge and a ruined keep.'],
+    frost: ['霜雪覆盖的寒地：松林、冰面与霜巨人。', 'A frozen land under snow: pines, ice and the frost jotun.'],
+    fen: ['泥泞的沼泽：水塘、垂柳、芦苇与蛛后。', 'A muddy fen: pools, willows, reeds and the brood queen.'],
+    ember: ['熔岩荒野：焦土、熔岩流与熔岩巨像。', 'Scorched lava wastes: charred ground, lava flows and the magma colossus.'],
+    dunes: ['暮色台地：风蚀的砂岩、棕榈与埋骨之王。', 'Dusk mesa: wind-carved sandstone, palms and the buried king.'],
+  };
+  function studioTerrainGroup(src) {
+    const out = new THREE.Group();
+    src.updateMatrixWorld(true);
+    src.traverse(o => {
+      if (!o.isMesh || !o.material || o.material.isShaderMaterial || o.material.colorWrite === false) return;
+      const geo = o.geometry, m = o.material, hasCol = !!geo.attributes.color;
+      const nm = m.isMeshBasicMaterial
+        ? new THREE.MeshBasicMaterial({ color: 0xffffff, vertexColors: hasCol })
+        : new THREE.MeshStandardMaterial({ vertexColors: hasCol, roughness: .95, metalness: 0, side: THREE.DoubleSide });
+      if (!hasCol && m.color) {
+        nm.color.copy(m.color);
+        if (nm.color.r > .98 && nm.color.g > .98 && nm.color.b > .98) nm.color.setRGB(.07, .12, .16);
+      }
+      if (m.transparent) { nm.transparent = true; nm.opacity = m.opacity; }
+      const mesh = new THREE.Mesh(geo, nm);
+      mesh.applyMatrix4(o.matrixWorld);
+      out.add(mesh);
+    });
+    return out;
+  }
+  function buildTerrain(key) {
+    const i = BIOMES.findIndex(b => b.key === key);
+    if (i < 0) throw new Error('studio: unknown biome ' + key);
+    const oldStart = BIOME.start, savedCol = Object.assign({}, COL), savedRng = soupRng;
+    BIOME.start = 0;
+    try {
+      const B = buildBoard(0x5eed + i * 977, i);
+      return studioTerrainGroup(B.group);
+    } finally {
+      BIOME.start = oldStart; Object.assign(COL, savedCol); soupRng = savedRng;
+    }
+  }
+
   const PROPS = {
     barrel: (S, r) => PROP.barrel(S, 0, 0, 0, 1, r),
     crate: (S, r) => PROP.crate(S, 0, 0, 0, .7, r, .4),
@@ -339,6 +381,15 @@
     const inf = INFO.item[k];
     addEntry({ kind: 'item', key: k, slug: 'item-' + k, zh: { name: inf[0], desc: inf[2] }, en: { name: inf[1], desc: inf[3] }, build: ITEM[k] });
   }
+  for (const b of BIOMES) {
+    const inf = TERRAIN_INFO[b.key] || ['', ''];
+    const zn = st('biome.' + b.key + '.name', ZH, b.name), en = st('biome.' + b.key + '.name', EN, b.name);
+    addEntry({
+      kind: 'terrain', key: b.key, slug: 'terrain-' + b.key,
+      zh: { name: zn, desc: inf[0] }, en: { name: en, desc: inf[1] },
+      build: () => buildTerrain(b.key),
+    });
+  }
 
   function triCount(group) {
     let n = 0;
@@ -349,9 +400,15 @@
   function buildNode(id) {
     const e = byId.get(id);
     if (!e) throw new Error('studio: unknown model ' + id);
-    const { group, box } = normalize(e.build());
-    group.name = e.slug;
-    return { group, box };
+    // The booted game picks a random biome for its live board, which leaves COL and soupRng in that
+    // biome's state. Every standalone model must build from the default palette and a fixed jitter
+    // seed so regenerating produces the same bytes; terrain builders set their own palette.
+    const savedCol = Object.assign({}, COL), savedRng = soupRng;
+    Object.assign(COL, COL0); soupRng = makeRng(0x51d10);
+    let out;
+    try { out = normalize(e.build()); } finally { Object.assign(COL, savedCol); soupRng = savedRng; }
+    out.group.name = e.slug;
+    return out;
   }
 
   // ---- thumbnail renderer -----------------------------------------------------
@@ -387,7 +444,9 @@
     const radius = Math.max(.05, sphere.radius);
     const cam = new THREE.PerspectiveCamera(26, 1, radius / 60, radius * 80);
     const dir = new THREE.Vector3(1.12, .72, 1.55).normalize();
-    const dist = radius / Math.sin(cam.fov * Math.PI / 360) * 1.04;
+    const ent = byId.get(id);
+    // whole-board thumbnails: frame tighter than a single model (sphere fit is conservative on a flat slab)
+    const dist = radius / Math.sin(cam.fov * Math.PI / 360) * (ent && ent.kind === 'terrain' ? .80 : 1.04);
     cam.position.copy(sphere.center).addScaledVector(dir, dist); cam.lookAt(sphere.center);
     R3.render(scene, cam);
     const b64 = target.toDataURL('image/png').split(',')[1];
