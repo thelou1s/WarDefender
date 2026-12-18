@@ -1,5 +1,6 @@
 
 const MAT = {};
+let SCENE_CAPTURE = null;   // studio scene export: records B.put placements instead of merging them
 function initMaterials() {
   const tex = makeDetailTextures(); SH.uTexA.value = tex.albedo; SH.uTexH.value = tex.height;
   MAT.world = litMaterial('world');
@@ -317,7 +318,7 @@ function buildBoard(seed, index) {
   const B = {
     seed, index, lay, L, n, px, pz, py, tx, tz, pads, kx, zc, keepY, heightAt, hAt, chunks, structs, fires, glows, chunkAt, rng, sd, bio, ponds, env: [],
     dRoadAt: (x, z) => dfAt(dRoad, x, z), dStrAt: (x, z) => dfAt(dStr, x, z), cross: lay.cross, ci0, wlc, swl, SP, fallAt, mirrored: (index % 2) === 1,
-    put(T, x, z, o = {}) { const y = o.y === undefined ? heightAt(x, z) + (o.dy || 0) : o.y; chunkAt(x, z).soup.merge(T, { p: [x, y, z], ry: o.ry || 0, r: o.r, s: o.s, tint: o.tint, ao: o.ao === undefined ? [0, .55, .6] : o.ao }); },
+    put(T, x, z, o = {}) { const y = o.y === undefined ? heightAt(x, z) + (o.dy || 0) : o.y; if (SCENE_CAPTURE) { SCENE_CAPTURE(T, x, y, z, o); return; } chunkAt(x, z).soup.merge(T, { p: [x, y, z], ry: o.ry || 0, r: o.r, s: o.s, tint: o.tint, ao: o.ao === undefined ? [0, .55, .6] : o.ao }); },
   };
   buildBridge(B); buildPads(B); buildKeep(B); buildCave(B); scatterProps(B);
   finalizeBoard(B);

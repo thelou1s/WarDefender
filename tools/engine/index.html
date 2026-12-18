@@ -5,7 +5,7 @@
 <title>Light Defender · Engine</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<link rel="stylesheet" href="engine.css?v=0.1.28">
+<link rel="stylesheet" href="engine.css?v=0.1.29">
 </head>
 <body>
 <div class="app">
@@ -145,7 +145,7 @@
         <div class="module-head">
           <h2>模型</h2>
           <span class="badge-live">全部可导出</span>
-          <p>游戏里每一个独立模型的缩略图、名称与简介。点每行最右侧的「导出 GLB」下载该模型的可独立使用 glTF 2.0 文件。</p>
+          <p>游戏里每一个独立模型的缩略图、名称与简介。点每行最右侧的「导出 GLB」下载该模型的可独立使用 glTF 2.0 文件。地形模型只含地形本体；地形行的「场景」列出该地形上摆放的模型与坐标。</p>
         </div>
         <div id="modelsBody"></div>
       </div>
@@ -191,13 +191,13 @@
 
 <div class="toasts" id="toasts"></div>
 
-<script src="i18n.js?v=0.1.28"></script>
-<script src="data.js?v=0.1.28"></script>
-<script src="models.js?v=0.1.28"></script>
+<script src="i18n.js?v=0.1.29"></script>
+<script src="data.js?v=0.1.29"></script>
+<script src="models.js?v=0.1.29"></script>
 <!-- The game's own synth, so the 试听 buttons make the real sound instead of a copy of it.
      OPTS is the only global src/80-audio.js reads; the engine page keeps it in sync with the sliders. -->
 <script>window.OPTS = { volMusic: 1, volAmb: 0.6, volSfx: 0.6 };</script>
-<script src="../../src/80-audio.js?v=0.1.28"></script>
-<script src="app.js?v=0.1.28"></script>
+<script src="../../src/80-audio.js?v=0.1.29"></script>
+<script src="app.js?v=0.1.29"></script>
 </body>
 </html>

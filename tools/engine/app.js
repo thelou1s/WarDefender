@@ -877,12 +877,16 @@ open http://127.0.0.1:8787/            # 在这个页面里编辑</pre>
       const tx = zh ? m.zh : m.en;
       const hay = (m.id + ' ' + m.slug + ' ' + m.zh.name + ' ' + m.zh.desc + ' ' + m.en.name + ' ' + m.en.desc + ' ' + m.kind).toLowerCase();
       const size = m.size ? `${m.size[0]}×${m.size[1]}×${m.size[2]}` : '';
+      const sceneBtn = m.kind === 'terrain' && m.scene
+        ? `<button type="button" class="btn tiny ghost mbtn mscene-btn" data-scene="${esc(m.key)}" title="${zh ? '查看该地形上的模型放置列表' : 'Show the models placed on this terrain'}">${zh ? '场景' : 'Scene'} · ${m.scene.count}</button>`
+        : '';
       return `<div class="mrow" data-kind="${esc(m.kind)}" data-q="${esc(hay)}">
         <img class="mthumb" src="models/thumbs/${esc(m.slug)}.png" alt="${esc(tx.name)}" width="64" height="64">
         <div class="mmeta">
           <div class="mname">${esc(tx.name)}<span class="mkind">${esc(kLabel(m.kind))}</span><span class="mstat">${m.tris} tris${size ? ' · ' + size : ''}</span></div>
           <div class="mdesc">${esc(tx.desc)}</div>
         </div>
+        ${sceneBtn}
         <a class="btn tiny ghost mbtn" href="models/glb/${esc(m.slug)}.glb" download="${esc(m.slug)}.glb" title="下载 ${esc(m.slug)}.glb">导出 GLB</a>
       </div>`;
     }).join('');
@@ -908,7 +912,47 @@ open http://127.0.0.1:8787/            # 在这个页面里编辑</pre>
     };
     $('#modelSearch').addEventListener('input', (e) => { modelQuery = e.target.value; sync(); });
     $$('#modelChips .mchip').forEach((b) => { b.onclick = () => { modelKind = b.dataset.mk; sync(); }; });
+    $$('#modelList .mscene-btn').forEach((b) => { b.onclick = () => showTerrainScene(b.dataset.scene); });
     sync();
+  }
+
+  // 场景描述：一张地形上摆放了哪些独立模型（坐标以地形 GLB 为原点，1 单位 = 1 格）
+  function showTerrainScene(key) {
+    const list = window.WD_MODELS || [];
+    const terrain = list.find((m) => m.kind === 'terrain' && m.key === key);
+    if (!terrain || !terrain.scene) { toast('没有这张地形的场景描述', 'warn'); return; }
+    const sc = terrain.scene, zh = (S.lang || '').startsWith('zh');
+    const byId = new Map(list.map((m) => [m.id, m]));
+    const ids = Object.keys(sc.byModel).sort((a, b) => sc.byModel[b].length - sc.byModel[a].length || a.localeCompare(b));
+    const nameOf = (id) => { const m = byId.get(id); if (!m) return id; return zh ? m.zh.name : m.en.name; };
+    const rows = ids.map((id) => {
+      const m = byId.get(id), pts = sc.byModel[id];
+      const thumb = m ? `<img class="mthumb" src="models/thumbs/${esc(m.slug)}.png" alt="" width="64" height="64">` : '<span class="mthumb"></span>';
+      const detail = pts.map((p) => `<tr><td class="num">${p.x.toFixed(2)}</td><td class="num">${p.y.toFixed(2)}</td><td class="num">${p.z.toFixed(2)}</td><td class="num">${p.rx.toFixed(3)} / ${p.ry.toFixed(3)} / ${p.rz.toFixed(3)}</td><td class="num">${p.s}</td></tr>`).join('');
+      return `<div class="scrow">
+        ${thumb}
+        <div class="mmeta">
+          <div class="mname">${esc(nameOf(id))}<span class="mkind">${esc(id)}</span><span class="mstat">×${pts.length}</span></div>
+          <details><summary>${zh ? '查看放置坐标' : 'Show placements'} (${pts.length})</summary>
+            <table class="sheet"><thead><tr><th>X</th><th>Y</th><th>Z</th><th>RX / RY / RZ (rad)</th><th>Scale</th></tr></thead><tbody>${detail}</tbody></table>
+          </details>
+        </div>
+      </div>`;
+    }).join('');
+    const body = `
+      <p style="margin-top:0">${zh ? '地形模型只包含地形本体（地面、崖壁、地层，不含建筑、道具与塔）。下面是该地形上摆放的模型描述列表，可据此在编辑好的地形上放置模型。' : 'The terrain model contains only the ground itself — no structures, props or towers. Below is the placement list describing which models sit on this terrain, so an engine can rebuild the scene on top of the terrain.'}</p>
+      <p><b>${esc(terrain.zh.name)}</b> · ${zh ? '共' : 'total'} ${sc.count} ${zh ? '个模型' : 'models'} · ${sc.models} ${zh ? '种' : 'kinds'} · seed ${sc.seed} · index ${sc.index}</p>
+      <p class="dim">${zh ? '坐标为地形规范化后的模型空间：x/z 居中，最低点 y = 0；旋转为弧度，scale 为统一缩放。' : 'Coordinates are in the normalized terrain model space: x/z centred, lowest point y = 0; rotations in radians; uniform scale.'}</p>
+      <div class="mlist scList">${rows}</div>`;
+    const download = () => {
+      const blob = new Blob([JSON.stringify({ id: terrain.id, name: zh ? terrain.zh.name : terrain.en.name, ...sc }, null, 1)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'scene-' + key + '.json';
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    };
+    modal((zh ? '场景 · ' : 'Scene · ') + (zh ? terrain.zh.name : terrain.en.name), body, [
+      { label: zh ? '下载场景 JSON' : 'Download scene JSON', act: download },
+      { label: zh ? '关闭' : 'Close', kind: 'primary' },
+    ]);
   }
 
   function renderAssets() {

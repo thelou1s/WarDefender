@@ -187,15 +187,16 @@
     return g;
   }
 
-  // Whole battlefields, one per biome. buildBoard mutates COL/BIOME.start/soupRng, so restore them
-  // and swap the live terrain shader materials for plain vertex-colour ones (the studio lights differ).
+  // Whole battlefields, one per biome. The terrain model is only the ground soup; every
+  // prop / structure placement is captured separately as a scene description list.
   const TERRAIN_INFO = {
-    ashen: ['灰烬与残垣的起始关隘：焦土、断桥、荒堡与铁门。', 'The starting pass of ash and ruins: scorched earth, a broken bridge and a ruined keep.'],
-    frost: ['霜雪覆盖的寒地：松林、冰面与霜巨人。', 'A frozen land under snow: pines, ice and the frost jotun.'],
-    fen: ['泥泞的沼泽：水塘、垂柳、芦苇与蛛后。', 'A muddy fen: pools, willows, reeds and the brood queen.'],
-    ember: ['熔岩荒野：焦土、熔岩流与熔岩巨像。', 'Scorched lava wastes: charred ground, lava flows and the magma colossus.'],
-    dunes: ['暮色台地：风蚀的砂岩、棕榈与埋骨之王。', 'Dusk mesa: wind-carved sandstone, palms and the buried king.'],
+    ashen: ['灰烬与残垣的起始关隘：焦土、断桥、荒堡与铁门（纯地形）。', 'The starting pass of ash and ruins: scorched earth, a broken bridge and a ruined keep (terrain only).'],
+    frost: ['霜雪覆盖的寒地：松林、冰面与霜巨人（纯地形）。', 'A frozen land under snow: pines, ice and the frost jotun (terrain only).'],
+    fen: ['泥泞的沼泽：水塘、垂柳、芦苇与蛛后（纯地形）。', 'A muddy fen: pools, willows, reeds and the brood queen (terrain only).'],
+    ember: ['熔岩荒野：焦土、熔岩流与熔岩巨像（纯地形）。', 'Scorched lava wastes: charred ground, lava flows and the magma colossus (terrain only).'],
+    dunes: ['暮色台地：风蚀的砂岩、棕榈与埋骨之王（纯地形）。', 'Dusk mesa: wind-carved sandstone, palms and the buried king (terrain only).'],
   };
+  const terrainScenes = new Map();
   function studioTerrainGroup(src) {
     const out = new THREE.Group();
     src.updateMatrixWorld(true);
@@ -216,15 +217,72 @@
     });
     return out;
   }
+  function soupBox(T) {
+    const P = T.P; let minx = 1e9, miny = 1e9, minz = 1e9, maxx = -1e9, maxy = -1e9, maxz = -1e9;
+    for (let i = 0; i < P.length; i += 3) {
+      if (P[i] < minx) minx = P[i]; if (P[i] > maxx) maxx = P[i];
+      if (P[i + 1] < miny) miny = P[i + 1]; if (P[i + 1] > maxy) maxy = P[i + 1];
+      if (P[i + 2] < minz) minz = P[i + 2]; if (P[i + 2] > maxz) maxz = P[i + 2];
+    }
+    return { cx: (minx + maxx) / 2, cy: miny, cz: (minz + maxz) / 2 };
+  }
+  const r3 = v => +(+v).toFixed(3), r4 = v => +(+v).toFixed(4);
   function buildTerrain(key) {
     const i = BIOMES.findIndex(b => b.key === key);
     if (i < 0) throw new Error('studio: unknown biome ' + key);
     const oldStart = BIOME.start, savedCol = Object.assign({}, COL), savedRng = soupRng;
+    const oldCapture = SCENE_CAPTURE, oldProp = {};
+    const placements = [];
     BIOME.start = 0;
+    // keep the same biome but an even board index so the exported terrain is never mirrored
+    const idx = i + (i % 2) * 5;
+    for (const k of Object.keys(PROP)) {
+      const f = PROP[k]; oldProp[k] = f;
+      PROP[k] = function (S) { if (S && S.__wdModel === undefined) S.__wdModel = 'prop.' + k; return f.apply(PROP, arguments); };
+    }
+    SCENE_CAPTURE = (T, x, y, z, o) => {
+      if (!T.P.length) return;
+      const id = o.model || T.__wdModel || 'prop.rock';
+      const b = soupBox(T);
+      const s = o.s === undefined ? 1 : o.s;
+      const rx = o.r ? o.r[0] : 0, ry = o.r ? o.r[1] : (o.ry || 0), rz = o.r ? o.r[2] : 0;
+      const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz));
+      const v = new THREE.Vector3(b.cx * s, b.cy * s, b.cz * s).applyQuaternion(q);
+      placements.push({ id, x: r3(x + v.x), y: r3(y + v.y), z: r3(z + v.z), rx: r4(rx), ry: r4(ry), rz: r4(rz), s: r3(s) });
+    };
     try {
-      const B = buildBoard(0x5eed + i * 977, i);
-      return studioTerrainGroup(B.group);
+      const B = buildBoard(0x5eed + i * 977, idx);
+      // structures keep their own placement: centre of the piece's footprint at its base
+      for (const pc of B.pieces) {
+        if (pc.kind !== 'keep' && pc.kind !== 'beaconTower' && pc.kind !== 'cave') continue;
+        const geo = pc.mesh.geometry; geo.computeBoundingBox();
+        const bb = geo.boundingBox;
+        placements.push({
+          id: 'structure.' + pc.kind,
+          x: r3(pc.mesh.position.x + (bb.min.x + bb.max.x) / 2),
+          y: r3(pc.mesh.position.y + bb.min.y),
+          z: r3(pc.mesh.position.z + (bb.min.z + bb.max.z) / 2),
+          rx: 0, ry: 0, rz: 0, s: 1,
+        });
+      }
+      // terrain-only geometry: chunk pieces only (no pads, bridge, props or structures)
+      const proxy = new THREE.Group();
+      for (const pc of B.pieces) if (pc.kind === 'chunk') proxy.add(pc.mesh);
+      proxy.updateMatrixWorld(true);
+      const out = studioTerrainGroup(proxy);
+      out.updateMatrixWorld(true);
+      const tb = new THREE.Box3().setFromObject(out);
+      const tc = tb.getCenter(new THREE.Vector3());
+      // the exported terrain model is normalized to (centre x/z, min y = 0); express the scene
+      // placements in that same space so an engine can drop models straight onto the GLB
+      for (const p of placements) { p.x = r3(p.x - tc.x); p.y = r3(p.y - tb.min.y); p.z = r3(p.z - tc.z); }
+      const byModel = {};
+      for (const p of placements) (byModel[p.id] = byModel[p.id] || []).push(p);
+      terrainScenes.set(key, { biome: key, seed: 0x5eed + i * 977, index: idx, count: placements.length, models: Object.keys(byModel).length, byModel, placements });
+      return out;
     } finally {
+      SCENE_CAPTURE = oldCapture;
+      for (const k of Object.keys(oldProp)) PROP[k] = oldProp[k];
       BIOME.start = oldStart; Object.assign(COL, savedCol); soupRng = savedRng;
     }
   }
@@ -267,6 +325,7 @@
     icicles: (S, r) => PROP.icicles(S, r, 2.4, 8, .55),
     drift: (S, r) => PROP.drift(S, r, .6, COL.ice),
     crystal: (S, r) => PROP.crystal(S, r, [.35, .9, 1.1], .2),
+    rock: (S, r) => S.rock(.42, 0, .14, 0, mixC(COL.stoneD, COL.stone, r()), { sq: .75 }),
   };
   const buildProp = (name, seed) => { const S = new Soup(); PROPS[name](S, makeRng(seed)); const g = new THREE.Group(); g.add(meshOf(S.build())); return g; };
 
@@ -330,6 +389,7 @@
       icicles: ['冰锥', 'Icicles', '倒悬的冰凌。', 'A row of hanging icicles.'],
       drift: ['雪堆', 'Snow drift', '风吹成的雪堆。', 'A drift shaped by the wind.'],
       crystal: ['水晶簇', 'Crystal cluster', '发着微光的晶簇。', 'A faintly glowing cluster of crystals.'],
+      rock: ['岩块', 'Rock', '散落在战场上的普通石块。', 'A common piece of rock scattered on the battlefield.'],
     },
   };
 
@@ -476,12 +536,14 @@
     const list = manifestRaw().map(e => {
       const { group } = buildNode(e.id);
       const tris = triCount(group), bb = new THREE.Box3().setFromObject(group), sz = bb.getSize(new THREE.Vector3());
-      return Object.assign(e, { tris, size: [+sz.x.toFixed(2), +sz.y.toFixed(2), +sz.z.toFixed(2)] });
+      const row = Object.assign(e, { tris, size: [+sz.x.toFixed(2), +sz.y.toFixed(2), +sz.z.toFixed(2)] });
+      if (e.kind === 'terrain') { const sc = terrainScenes.get(e.key); if (sc) row.scene = sc; }
+      return row;
     });
     return b64utf8(JSON.stringify(list));
   }
 
-  const api = { manifest: manifestRaw, manifestB64, thumb, thumbBase64: thumb, glbBase64, build: (id) => buildNode(id).group, ids: () => entries.map(e => e.id) };
+  const api = { manifest: manifestRaw, manifestB64, thumb, thumbBase64: thumb, glbBase64, build: (id) => buildNode(id).group, scene: (key) => { if (!terrainScenes.has(key)) buildTerrain(key); return terrainScenes.get(key); }, ids: () => entries.map(e => e.id) };
   window.__wdStudio = api;
   if (window.__wd) window.__wd.studio = api;
 })();

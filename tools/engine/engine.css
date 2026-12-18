@@ -639,6 +639,13 @@ textarea.editor:focus { border-color: #6d5424; box-shadow: 0 0 0 2px rgba(232,17
 .mstat { font: 400 10px/1.3 var(--mono); color: var(--mute); }
 .mdesc { margin-top: 3px; font-size: 11.5px; line-height: 1.5; color: var(--parch-dim); overflow-wrap: anywhere; }
 .mbtn { flex: 0 0 auto; text-decoration: none; white-space: nowrap; }
+.scrow { display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: linear-gradient(180deg, #0d1018, #0a0c13); }
+.scrow .mthumb { width: 48px; height: 48px; flex-basis: 48px; }
+.scrow details { margin-top: 4px; }
+.scrow summary { cursor: pointer; color: var(--ember); font-size: 11px; }
+.scrow .sheet { width: 100%; margin-top: 6px; font-size: 10.5px; }
+.scrow .sheet th, .scrow .sheet td { padding: 2px 6px; }
+.modal .mlist { gap: 6px; }
 @media (max-width: 460px) {
   .mrow { gap: 8px; padding: 7px; }
   .mthumb { width: 48px; height: 48px; flex-basis: 48px; }
